@@ -25,29 +25,35 @@ DIRECTIONS = [
 
 # TODO: maybe use list of lists after all????
 
-
-def binarySearch(arr, targetVal):
-    left = 0
-    right = len(arr) - 1
-
-    while left <= right:
-        mid = (left + right) // 2
-
-        if arr[mid] == targetVal:
-            return mid
-
-        if arr[mid] < targetVal:
-            left = mid + 1
-        else:
-            right = mid - 1
-
-    return -1
-
+def is_sorted(lst):
+    return all(lst[i][2] >= lst[i + 1][2] for i in range(len(lst) - 1))   
 
 def gridDistance(start, end):
     dx = start[0] - end[0]
     dy = start[1] - end[1]
     return abs(dx) + abs(dy)
+
+
+def binarySearchClosestBelow(arr, target):
+    """
+    Performs binary search on a decreasingly sorted list `arr`
+    and returns the index of the element closest to but <= target.
+    If all elements are greater than target, returns len(arr).
+    """
+    low, high = 0, len(arr) - 1
+    result = len(arr)  # default if all elements > target
+
+    while low <= high:
+        mid = (low + high) // 2
+        if arr[mid][2] == target:
+            return mid
+        elif arr[mid][2] > target:
+            low = mid + 1  # move right (since list is decreasing)
+        else:
+            result = mid
+            high = mid - 1  # move left
+
+    return result
 
 
 def aStar(start=(0, 0), end=(0, 0)):
@@ -56,10 +62,10 @@ def aStar(start=(0, 0), end=(0, 0)):
     closed[start] = (0, 0)
 
     queue = []
-    queue.append((start, 0))
+    queue.append((start, 0, 0))
 
     while len(queue) > 0:
-        move, weight = queue.pop()
+        move, weight, _sum = queue.pop()
 
         if move == end:
             break
@@ -74,16 +80,16 @@ def aStar(start=(0, 0), end=(0, 0)):
                 and x <= width
                 and y <= height
                 and not pos in closed
-                and not pos in queue
+                and not pos in queue  # TO NIE DZIALA!!!
                 and not pos in barriers
-            ):  
-                
-                queue.append((pos, weight + 1))
+            ):
+                index = binarySearchClosestBelow(
+                    queue, weight + 1 + gridDistance(pos, end)
+                )
+                queue.insert(index, (pos, weight + 1, weight + 1 + gridDistance(pos, end)))
                 closed[pos] = (weight + 1, dIndex)
-        # TODO: instead of sorting, put emements in the corect index in the first place
-        queue.sort(key=lambda dat: (dat[1] + gridDistance(dat[0], end)), reverse=True)
-        print(queue)
-
+        print(len(queue))
+    
     if end not in closed:
         raise RuntimeError("what the fuck")
 
