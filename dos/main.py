@@ -29,14 +29,22 @@ def aStar(start=(0, 0), end=(0, 0)):
     closed = {}
     closed[start] = 0
 
-    # queue elements: (f_score, weight, move)
-    queue = []
-    heapq.heappush(queue, (gridDistance(start, end), 0, start))
+    index = 0
 
-    print('pathfind.start')
-    
+    # queue elements: (f_score, index, weight, move)
+    # f_score: distance score basing on heuristics
+    # index: if two emements have same f_score, index makes sure that newer will be visited first
+    # weight: road len from start to pos
+    # move: tupple (int, int): position
+    queue = []
+    heapq.heappush(queue, (gridDistance(start, end), index, 0, start))
+
+    print("pathfind.start")
+
     while queue:
-        f_score, weight, move = heapq.heappop(queue)
+        index -= 1
+        _, _, weight, move = heapq.heappop(queue)
+        weight += 1
 
         if move == end:
             break
@@ -51,33 +59,36 @@ def aStar(start=(0, 0), end=(0, 0)):
                 and pos not in closed
                 and pos not in barriers
             ):
-                new_weight = weight + 1
+                # add to closed
                 closed[pos] = dIndex
-                print('closing', pos)
-                f = new_weight + gridDistance(pos, end)
-                heapq.heappush(queue, (f, new_weight, pos))
+                f_score = weight + gridDistance(pos, end)
+                heapq.heappush(queue, (f_score, index, weight, pos))
 
-    print('pathfind.end')
+    print("pathfind.end")
 
     print(len(closed))
-    
+
     if end not in closed:
+        # "Gwarantujemy, że żaden fort nie zostanie nigdy “odcięty” od zamku, to znaczy będzie możliwe przedostanie się z zamku do dowolnego aktualnie istniejącego fortu."
         raise RuntimeError("what the fuck")
 
-
     # reconstruct path
-    path = []
+    
+    # um accually I don't care about path, I just need path length
+    # path = []
+    path = 1
     pos = end
     while pos != start:
-        path.append(pos)
+        # path.append(pos)
         dIndex = closed[pos]
         pos = (pos[0] - DIRECTIONS[dIndex][0], pos[1] - DIRECTIONS[dIndex][1])
-    path.append(start)
-    print('pathfind.finish')
-    return path[::-1]
+        path += 1
+    # path.append(start)
+    print("pathfind.finish")
+    # return path[::-1]
+    return path
 
 
 # Example usage
 d = aStar(end=(999, 999))
-# print(d)
-print(len(d))
+print(d)
