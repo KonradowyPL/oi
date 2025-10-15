@@ -3,7 +3,7 @@ board = """Z...
 F.#F
 ...F"""
 
-width, height = 4, 3
+width = height = 4
 
 data = board.split("\n")
 
@@ -26,17 +26,37 @@ DIRECTIONS = [
 # TODO: maybe use list of lists after all????
 
 
+def binarySearch(arr, targetVal):
+    left = 0
+    right = len(arr) - 1
+
+    while left <= right:
+        mid = (left + right) // 2
+
+        if arr[mid] == targetVal:
+            return mid
+
+        if arr[mid] < targetVal:
+            left = mid + 1
+        else:
+            right = mid - 1
+
+    return -1
+
+
+def gridDistance(start, end):
+    dx = start[0] - end[0]
+    dy = start[1] - end[1]
+    return abs(dx) + abs(dy)
+
+
 def aStar(start=(0, 0), end=(0, 0)):
-    def gridDistance(start, end):
-        dx = start[0] - end[0]
-        dy = start[1] - end[1]
-        return abs(dx) + abs(dy)
 
     closed = {}
     closed[start] = (0, 0)
 
-    queue = set()
-    queue.add((start, 0))
+    queue = []
+    queue.append((start, 0))
 
     while len(queue) > 0:
         move, weight = queue.pop()
@@ -56,13 +76,25 @@ def aStar(start=(0, 0), end=(0, 0)):
                 and not pos in closed
                 and not pos in queue
                 and not pos in barriers
-            ):
-                queue.add((pos, weight + 1))
+            ):  
+                
+                queue.append((pos, weight + 1))
                 closed[pos] = (weight + 1, dIndex)
         # TODO: instead of sorting, put emements in the corect index in the first place
-        sorted(queue, key=lambda dat: (dat[1] + gridDistance(dat[0], end)))
+        queue.sort(key=lambda dat: (dat[1] + gridDistance(dat[0], end)), reverse=True)
+        print(queue)
 
-    print(closed)
+    if end not in closed:
+        raise RuntimeError("what the fuck")
+
+    path = []
+    pos = end
+    while pos != start:
+        path.append(pos)
+        dIndex = closed[pos][1]
+        pos = (pos[0] - DIRECTIONS[dIndex][0], pos[1] - DIRECTIONS[dIndex][1])
+    path.append(start)
+    return path[::-1]
 
 
-print(aStar(end=(3, 3)))
+print(aStar(end=(0, 2)))
