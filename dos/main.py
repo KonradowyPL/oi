@@ -27,12 +27,14 @@ def gridDistance(start, end):
 
 def aStar(start=(0, 0), end=(0, 0)):
     closed = {}
-    closed[start] = (0, None)
+    closed[start] = 0
 
     # queue elements: (f_score, weight, move)
     queue = []
     heapq.heappush(queue, (gridDistance(start, end), 0, start))
 
+    print('pathfind.start')
+    
     while queue:
         f_score, weight, move = heapq.heappop(queue)
 
@@ -50,23 +52,32 @@ def aStar(start=(0, 0), end=(0, 0)):
                 and pos not in barriers
             ):
                 new_weight = weight + 1
-                closed[pos] = (new_weight, dIndex)
+                closed[pos] = dIndex
+                print('closing', pos)
                 f = new_weight + gridDistance(pos, end)
                 heapq.heappush(queue, (f, new_weight, pos))
 
+    print('pathfind.end')
+
+    print(len(closed))
+    
     if end not in closed:
         raise RuntimeError("what the fuck")
+
 
     # reconstruct path
     path = []
     pos = end
     while pos != start:
         path.append(pos)
-        _, dIndex = closed[pos]
+        dIndex = closed[pos]
         pos = (pos[0] - DIRECTIONS[dIndex][0], pos[1] - DIRECTIONS[dIndex][1])
     path.append(start)
+    print('pathfind.finish')
     return path[::-1]
 
 
 # Example usage
-print(aStar(end=(999, 999)))
+d = aStar(end=(999, 999))
+# print(d)
+print(len(d))
