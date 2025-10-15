@@ -25,8 +25,10 @@ DIRECTIONS = [
 
 # TODO: maybe use list of lists after all????
 
+
 def is_sorted(lst):
-    return all(lst[i][2] >= lst[i + 1][2] for i in range(len(lst) - 1))   
+    return all(lst[i][2] >= lst[i + 1][2] for i in range(len(lst) - 1))
+
 
 def gridDistance(start, end):
     dx = start[0] - end[0]
@@ -62,10 +64,11 @@ def aStar(start=(0, 0), end=(0, 0)):
     closed[start] = (0, 0)
 
     queue = []
+
     queue.append((start, 0, 0))
 
     while len(queue) > 0:
-        move, weight, _sum = queue.pop()
+        move, weight, _ = queue.pop()
 
         if move == end:
             break
@@ -77,19 +80,21 @@ def aStar(start=(0, 0), end=(0, 0)):
             if (
                 x >= 0
                 and y >= 0
-                and x <= width
-                and y <= height
+                and x < width
+                and y < height
                 and not pos in closed
-                and not pos in queue  # TO NIE DZIALA!!!
                 and not pos in barriers
             ):
                 index = binarySearchClosestBelow(
                     queue, weight + 1 + gridDistance(pos, end)
                 )
-                queue.insert(index, (pos, weight + 1, weight + 1 + gridDistance(pos, end)))
+                queue.insert(
+                    index, (pos, weight + 1, weight + 1 + gridDistance(pos, end))
+                )
                 closed[pos] = (weight + 1, dIndex)
+
         print(len(queue))
-    
+
     if end not in closed:
         raise RuntimeError("what the fuck")
 
