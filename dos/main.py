@@ -62,7 +62,7 @@ def main():
 
     while queue:
         x, y = queue.popleft()
-        distance = grid[x][y] + 1
+        distance = grid[x][y] - 1
 
         for dx, dy in DIRECTIONS:
             nx, ny = x + dx, y + dy
@@ -81,12 +81,11 @@ def main():
     # main loop
 
     distances = sorted(grid[fort[0]][fort[1]] for fort in forts)
-
+    
     for day in range(days + 1):
-        print(distances[0] if len(distances) > 0 else 0)
         arr = np.array(distances, dtype=np.int64)
-        arr += np.arange(len(distances))
-        print(arr.max() if len(distances) > 0 else 0)
+        arr -= np.arange(len(distances))
+        print(-arr.min() if len(distances) > 0 else 0)
 
         fort = futureForts[day]
         dist = grid[fort[0]][fort[1]]
