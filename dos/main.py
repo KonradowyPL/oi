@@ -2,6 +2,8 @@ import sys
 from collections import deque
 import bisect
 import time
+import numpy as np
+
 
 DIRECTIONS = [
     [-1, 0],  # left
@@ -13,13 +15,16 @@ DIRECTIONS = [
 # TODO: maybe use numpy 2d array?
 
 
+__timer_enabled = True
 __timer = time.time()
 
 
-def timer(text:str):
+def timer(text: str):
+    if not __timer_enabled:
+        return
     global __timer
     t = time.time()
-    print("Hit", text, round((__timer - t)* 1000, 4), 'ms')
+    print("Hit", text, round((t - __timer) * 1000, 4), "ms")
     __timer = t
 
 
@@ -74,34 +79,32 @@ def main():
     #     print()
 
     # main loop
-    
-    timer('floodfill.end')
-    
-    distances = []
 
-    for fort in forts:
-        distances.append(grid[fort[0]][fort[1]])
+    timer("floodfill.end")
 
-    distances = sorted(distances)
+    distances = sorted(grid[fort[0]][fort[1]] for fort in forts)
 
-    timer('distnaces.end')
+    timer("distnaces.end")
 
     for day in range(days + 1):
         timer('day.loop')
-        newDistances = list(reversed(distances))
-
-        # Apply the transformation
-        for index in range(len(newDistances)):
-            newDistances[index] += index
-
-        # print(max(newDistances) if newDistances else 0)
-
-        timer('day.iteration')
         
+        arr = np.array(distances[::-1], dtype=np.int64)
+        
+        timer('day.numpy')
+        
+        # same as
+        # for index in range(len(newDistances)): newDistances[index] += index
+        arr += np.arange(len(arr))
+
+        timer('day.arrange')
+        
+        print(arr.max() if arr.size else 0)
+
+
         # Process fort change
         fort = futureForts[day]
         dist = grid[fort[0]][fort[1]]
-
         if fort in forts:
             forts.remove(fort)
             # Remove distance using bisect
@@ -113,6 +116,7 @@ def main():
             # Insert distance maintaining sort order
             bisect.insort(distances, dist)
 
+        timer("day.iteration")
 
 if __name__ == "__main__":
     main()
