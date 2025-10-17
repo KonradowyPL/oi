@@ -20,7 +20,7 @@ for y, row in enumerate(data[1 : size + 1]):
 
 
 futureForts = []
-for row in data[size + 1 :]:
+for row in data[size + 1 :-1]:
     a = row.split(" ")
     y, x = int(a[0]) - 1, int(a[1]) - 1
     futureForts.append((x, y))
@@ -110,12 +110,8 @@ def aStar(start=(0, 0), end=(0, 0)):
 
 
 for day in range(days + 1):
-    print("day", day)
+    # print("day", day)
     distances = []
-
-    if len(forts) == 0:
-        print(0)
-        continue
 
     for fort in forts:
         distances.append(aStar(end=fort))
@@ -126,7 +122,7 @@ for day in range(days + 1):
         distances[index] += index
     distances.sort(reverse=True)
 
-    print(distances[0])
+    print(distances[0] if len(distances) > 0 else 0)
 
     fort = futureForts[day]
     if fort in forts:
