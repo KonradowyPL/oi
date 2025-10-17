@@ -1,5 +1,7 @@
 import sys
 from collections import deque
+import bisect
+import time
 
 DIRECTIONS = [
     [-1, 0],  # left
@@ -9,6 +11,16 @@ DIRECTIONS = [
 ]
 
 # TODO: maybe use numpy 2d array?
+
+
+__timer = time.time()
+
+
+def timer(text:str):
+    global __timer
+    t = time.time()
+    print("Hit", text, round((__timer - t)* 1000, 4), 'ms')
+    __timer = t
 
 
 def main():
@@ -28,13 +40,13 @@ def main():
                 grid[x][y] = -1
             if char == "F":
                 forts.add((x, y))
-                
+
     futureForts = []
-    for row in data[size + 1 :-1]:
+    for row in data[size + 1 : -1]:
         a = row.split(" ")
         y, x = int(a[0]) - 1, int(a[1]) - 1
         futureForts.append((x, y))
-    futureForts.append((9999, 9999))
+    futureForts.append((0, 0))
 
     # for y in range(size):
     #     for x in range(size):
@@ -62,29 +74,45 @@ def main():
     #     print()
 
     # main loop
+    
+    timer('floodfill.end')
+    
+    distances = []
+
+    for fort in forts:
+        distances.append(grid[fort[0]][fort[1]])
+
+    distances = sorted(distances)
+
+    timer('distnaces.end')
+
     for day in range(days + 1):
-        distances = []
+        timer('day.loop')
+        newDistances = list(reversed(distances))
 
-        for fort in forts:
-            x = fort[0]
-            y = fort[1]
-            distances.append(grid[x][y])
+        # Apply the transformation
+        for index in range(len(newDistances)):
+            newDistances[index] += index
 
-        distances.sort(reverse=True)
-        # print(distances)
-        for index in range(len(distances)):
-            distances[index] += index
-        distances.sort(reverse=True)
+        # print(max(newDistances) if newDistances else 0)
 
-        print(distances[0] if len(distances) > 0 else 0)
-
+        timer('day.iteration')
+        
+        # Process fort change
         fort = futureForts[day]
+        dist = grid[fort[0]][fort[1]]
+
         if fort in forts:
-            # remove
             forts.remove(fort)
+            # Remove distance using bisect
+            i = bisect.bisect_left(distances, dist)
+            if i < len(distances) and distances[i] == dist:
+                distances.pop(i)
         else:
-            # add
             forts.add(fort)
+            # Insert distance maintaining sort order
+            bisect.insort(distances, dist)
+
 
 if __name__ == "__main__":
     main()
