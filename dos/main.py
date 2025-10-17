@@ -3,6 +3,7 @@ from collections import deque
 import bisect
 import time
 import numpy as np
+from collections import Counter
 
 
 DIRECTIONS = [
@@ -62,7 +63,7 @@ def main():
 
     while queue:
         x, y = queue.popleft()
-        distance = grid[x][y] - 1
+        distance = grid[x][y] + 1
 
         for dx, dy in DIRECTIONS:
             nx, ny = x + dx, y + dy
@@ -80,23 +81,36 @@ def main():
 
     # main loop
 
-    distances = sorted(grid[fort[0]][fort[1]] for fort in forts)
-    
+    distances = dict(Counter(sorted(grid[fort[0]][fort[1]] for fort in forts)))
+
     for day in range(days + 1):
-        arr = np.array(distances, dtype=np.int64)
-        arr -= np.arange(len(distances))
-        print(-arr.min() if len(distances) > 0 else 0)
+        # print(distances)
+
+        keys = sorted(distances.keys(), reverse=True)
+
+        accumulator = -1
+        maximum = 0
+        for key in keys:
+            val = distances[key]
+            accumulator += val
+            # print(f"val {val} key {key} acc {accumulator}")
+            maximum = max(maximum, accumulator + key)
+
+        print(maximum)
 
         fort = futureForts[day]
         dist = grid[fort[0]][fort[1]]
         if fort in forts:
             forts.remove(fort)
-            i = bisect.bisect_left(distances, dist)
-            if i < len(distances) and distances[i] == dist:
-                distances.pop(i)
+            distances[dist] -= 1
+            if not distances[dist]:
+                del distances[dist]
         else:
             forts.add(fort)
-            bisect.insort(distances, dist)
+            if dist not in distances:
+                distances[dist] = 1
+            else:
+                distances[dist] += 1
 
 
 if __name__ == "__main__":
