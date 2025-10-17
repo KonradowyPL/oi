@@ -15,7 +15,7 @@ DIRECTIONS = [
 # TODO: maybe use numpy 2d array?
 
 
-__timer_enabled = True
+__timer_enabled = False
 __timer = time.time()
 
 
@@ -80,43 +80,25 @@ def main():
 
     # main loop
 
-    timer("floodfill.end")
-
     distances = sorted(grid[fort[0]][fort[1]] for fort in forts)
 
-    timer("distnaces.end")
-
     for day in range(days + 1):
-        timer('day.loop')
-        
-        arr = np.array(distances[::-1], dtype=np.int64)
-        
-        timer('day.numpy')
-        
-        # same as
-        # for index in range(len(newDistances)): newDistances[index] += index
-        arr += np.arange(len(arr))
+        print(distances[0] if len(distances) > 0 else 0)
+        arr = np.array(distances, dtype=np.int64)
+        arr += np.arange(len(distances))
+        print(arr.max() if len(distances) > 0 else 0)
 
-        timer('day.arrange')
-        
-        print(arr.max() if arr.size else 0)
-
-
-        # Process fort change
         fort = futureForts[day]
         dist = grid[fort[0]][fort[1]]
         if fort in forts:
             forts.remove(fort)
-            # Remove distance using bisect
             i = bisect.bisect_left(distances, dist)
             if i < len(distances) and distances[i] == dist:
                 distances.pop(i)
         else:
             forts.add(fort)
-            # Insert distance maintaining sort order
             bisect.insort(distances, dist)
 
-        timer("day.iteration")
 
 if __name__ == "__main__":
     main()
