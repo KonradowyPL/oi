@@ -16,8 +16,9 @@ DIRECTIONS = [
 # TODO: maybe use numpy 2d array?
 
 
-__timer_enabled = False
+__timer_enabled = True
 __timer = time.time()
+__times = {}
 
 
 def timer(text: str):
@@ -26,6 +27,9 @@ def timer(text: str):
     global __timer
     t = time.time()
     print("Hit", text, round((t - __timer) * 1000, 4), "ms")
+    if text not in __times:
+        __times[text] = 0
+    __times[text] += t - __timer
     __timer = t
 
 
@@ -83,10 +87,13 @@ def main():
 
     distances = dict(Counter(sorted(grid[fort[0]][fort[1]] for fort in forts)))
 
+    timer("_reset")
+    
     for day in range(days + 1):
         # print(distances)
-
+        timer("beforesort")
         keys = sorted(distances.keys(), reverse=True)
+        timer("aftersort")
 
         accumulator = -1
         maximum = 0
@@ -94,8 +101,13 @@ def main():
             val = distances[key]
             accumulator += val
             # print(f"val {val} key {key} acc {accumulator}")
-            maximum = max(maximum, accumulator + key)
+            # maximum = max(maximum, accumulator + key)
+            result = accumulator + key
+            if result > maximum:
+                maximum = result
 
+        timer("loop")
+        print(f"k {len(keys)}")
         print(maximum)
 
         fort = futureForts[day]
@@ -115,3 +127,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+print(__times)
