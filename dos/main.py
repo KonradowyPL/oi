@@ -93,17 +93,17 @@ def main():
 
     # main loop
     for day in range(days + 1):
-
-        fort = futureForts[day]
-        dist = grid[fort[0]][fort[1]]
-
         timer("loop.start")
         print(max(diffs.values()) if diffs else 0)
         timer("finding.max")
 
+        # next fort
+        fort = futureForts[day]
+        dist = grid[fort[0]][fort[1]]
+
         if fort in forts:
-            forts.remove(fort)
-            distances[dist] -= 1
+            forts.remove(fort) # remove fort
+            distances[dist] -= 1 # remove fort distances
 
             if not distances[dist]:
                 del distances[dist]
@@ -157,3 +157,4 @@ if __timer_enabled:
 # {'_reset': 1.008741855621338, 'beforesort': 3.560652494430542, 'aftersort': 11.85927939414978, 'loop': 76.81238341331482}
 # bad: {'_reset': 1.0260064601898193, 'beforesort': 2.1583003997802734, 'aftersort': 10.668007612228394, 'loop': 112.59294748306274}
 # LOOOOP!!!!
+
