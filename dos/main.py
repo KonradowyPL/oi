@@ -40,14 +40,15 @@ def main():
     a = data[0].split(" ")
     size, days = int(a[0]), int(a[1])
 
-    grid = [[0] * size for _ in range(size)]
+    # grid = [[0] * size for _ in range(size)]
+    grid = np.zeros((size, size), dtype=np.int16)
 
     forts = set()
 
     for y, row in enumerate(data[1 : size + 1]):
         for x, char in enumerate(row):
             if char == "#":
-                grid[x][y] = -1
+                grid[x, y] = -1
             if char == "F":
                 forts.add((x, y))
 
@@ -58,45 +59,44 @@ def main():
         futureForts.append((x, y))
     futureForts.append((0, 0))
 
-    # TODO: is deque accually nesesarry??
     queue = deque([(0, 0)])
-
     maxPossibleDistance = 0
 
     while queue:
         x, y = queue.popleft()
-        distance = grid[x][y] + 1
+        distance = grid[x, y] + 1
 
         for dx, dy in DIRECTIONS:
             nx, ny = x + dx, y + dy
-            if 0 <= nx < size and 0 <= ny < size and grid[nx][ny] == 0:
-                grid[nx][ny] = distance
+            if 0 <= nx < size and 0 <= ny < size and grid[nx, ny] == 0:
+                grid[nx, ny] = distance
                 queue.append((nx, ny))
                 if distance > maxPossibleDistance:
                     maxPossibleDistance = distance
 
-    grid[0][0] = 0
+    grid[0, 0] = 0 
+    exit()
 
     # maps distance to start =>> number of forts that far
-    distances = dict(Counter(grid[fort[0]][fort[1]] for fort in forts))
+    distances = dict(Counter(grid[fort[0], fort[1]] for fort in forts))
 
     # maps distance to fort =>> distance to fort + order in which fort gets selected
     diffs = np.zeros(maxPossibleDistance + 1, dtype=np.int32)
 
     accumulator = -1
-    for key in sorted(distances.keys(), reverse=True):
+    for key in sorted(distances.keys(), reverse=True):  # pyright:ignore
         val = distances[key]
         accumulator += val
-        result = accumulator + key
+        result = accumulator + int(key)
 
         diffs[key] = result
 
     timer("prepare")
-
+    
     # main loop
     for day in range(days + 1):
         timer("loop.start")
-        print(diffs.max())
+        print(max(diffs.max(), 0))
         timer("finding.max")
 
         # next fort
@@ -125,7 +125,7 @@ def main():
                 diffs[dist] = 0
 
                 last = dist - 1
-                for key in sorted(distances.keys(), reverse=True):
+                for key in sorted(distances.keys(), reverse=True): #pyright:ignore
                     if key > dist:
                         last = diffs[key] - key + dist
                 diffs[dist] = last
@@ -149,3 +149,9 @@ if __timer_enabled:
     maxLen = max(map(len, __times.keys()))
     for i in s:
         print(f"{i} {' '* (maxLen - len(i))} {__times[i]}", file=sys.stderr)
+
+# ________________________________________________________
+# Executed in  983.89 millis    fish           external
+#    usr time    2.16 secs      0.00 micros    2.16 secs
+#    sys time    0.09 secs    854.00 micros    0.09 secs
+# TOBEAT:  983.89 millis  
