@@ -61,6 +61,8 @@ def main():
     # TODO: is deque accually nesesarry??
     queue = deque([(0, 0)])
 
+    maxPossibleDistance = 0
+
     while queue:
         x, y = queue.popleft()
         distance = grid[x][y] + 1
@@ -70,12 +72,16 @@ def main():
             if 0 <= nx < size and 0 <= ny < size and grid[nx][ny] == 0:
                 grid[nx][ny] = distance
                 queue.append((nx, ny))
+                if distance > maxPossibleDistance:
+                    maxPossibleDistance = distance
 
     grid[0][0] = 0
 
     distances = dict(Counter(grid[fort[0]][fort[1]] for fort in forts))
 
-    diffs = {}
+    # diffs = {}
+
+    diffs = np.zeros(maxPossibleDistance + 1, dtype=np.int32)
 
     accumulator = -1
     distancesSorted = sorted(distances.keys())
@@ -86,15 +92,12 @@ def main():
 
         diffs[key] = result
 
-    # same as distances, but stores only keys when their value is above 1
-    # as keys with value of 1 can't change result unless key is the biggest distance
-
     timer("prepare")
 
     # main loop
     for day in range(days + 1):
         timer("loop.start")
-        print(max(diffs.values()) if diffs else 0)
+        print(diffs.max())
         timer("finding.max")
 
         # next fort
@@ -102,12 +105,12 @@ def main():
         dist = grid[fort[0]][fort[1]]
 
         if fort in forts:
-            forts.remove(fort) # remove fort
-            distances[dist] -= 1 # remove fort distances
+            forts.remove(fort)  # remove fort
+            distances[dist] -= 1  # remove fort distances
 
             if not distances[dist]:
                 del distances[dist]
-                del diffs[dist]
+                diffs[dist] = 0
                 del distancesSorted[bisect.bisect_left(distancesSorted, dist)]
 
             idx = bisect.bisect_right(distancesSorted, dist)
@@ -157,4 +160,3 @@ if __timer_enabled:
 # {'_reset': 1.008741855621338, 'beforesort': 3.560652494430542, 'aftersort': 11.85927939414978, 'loop': 76.81238341331482}
 # bad: {'_reset': 1.0260064601898193, 'beforesort': 2.1583003997802734, 'aftersort': 10.668007612228394, 'loop': 112.59294748306274}
 # LOOOOP!!!!
-
