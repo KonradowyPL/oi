@@ -1,9 +1,6 @@
 import sys
-from collections import deque
-import bisect
-import time
+from collections import deque, Counter
 import numpy as np
-from collections import Counter
 
 
 DIRECTIONS = [
