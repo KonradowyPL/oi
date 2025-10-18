@@ -14,17 +14,15 @@ for line in data[1 : numStacks + 1]:
 buff = []
 
 
-
 def move(start, end):
     if start == end:
         raise RuntimeError
     if len(stacks[end]) > 0 and stacks[end][-1] < stacks[end][0]:
         raise RuntimeError
-    
+
     item = stacks[start].pop(0)
     stacks[end].append(item)
-    
-    
+
     # print("moving", start, end)
     buff.append((start, end))
 
@@ -60,29 +58,26 @@ if not optionA:
     if emptyStackIdx == -1:
         # find shortest stacks
         shortest = sorted(stacks, key=len)
-        for stackIndex, stack in enumerate(stacks):
+        # print(shortest)
+        # print(stacks)
+        for stack in shortest:
+            stackIndex = stacks.index(stack)
             # check if all items can be but somewhere
 
-            canPlaceAll = True
-            buffer = []
-            for item in stack:
-                buffer = []
-                # search for stacks that end with value smaller than it
-                placeStack = -1
-                for index, nextStack in enumerate(stacks):
-                    if nextStack[-1] < item:
-                        placeStack = index
-                        break
-                if placeStack == -1:
-                    canPlaceAll = False
+            succes = False
+
+            for secondStackIdx, secondStack in enumerate(stacks):
+                # print(stacks, secondStack, stack)
+                if secondStack[-1] < stack[0]:
+                    # print('moving from:', stackIndex, 'to', secondStackIdx)
+            
+                    for _ in range(len(stack)):
+                        move(stackIndex, secondStackIdx)
+                    succes = True
                     break
-                else:
-                    buffer.append(placeStack)
-            if canPlaceAll:
-                for item in buffer:
-                    move(stackIndex, item)
+            if succes:
                 break
-        
+            
         emptyStackIdx = -1
         for newStackIdx, stack in enumerate(stacks):
             if len(stack) == 0:
