@@ -16,7 +16,7 @@ DIRECTIONS = [
 # TODO: maybe use numpy 2d array?
 
 
-__timer_enabled = False
+__timer_enabled = True
 __timer = time.time()
 __times = {}
 
@@ -58,11 +58,7 @@ def main():
         futureForts.append((x, y))
     futureForts.append((0, 0))
 
-    # for y in range(size):
-    #     for x in range(size):
-    #         print(grid[x][y], end=" ")
-    #     print()
-
+    # TODO: is deque accually nesesarry??
     queue = deque([(0, 0)])
 
     while queue:
@@ -77,21 +73,13 @@ def main():
 
     grid[0][0] = 0
 
-    # print("")
-    # for y in range(size):
-    #     for x in range(size):
-    #         print(grid[x][y], end=" ")
-    #     print()
-
-    # main loop
-
     distances = dict(Counter(grid[fort[0]][fort[1]] for fort in forts))
 
     diffs = {}
 
     accumulator = -1
-    keys = sorted(distances.keys(), reverse=True)
-    for key in keys:
+    distancesSorted = sorted(distances.keys())
+    for key in reversed(distancesSorted):
         val = distances[key]
         accumulator += val
         result = accumulator + key
@@ -100,44 +88,18 @@ def main():
 
     # same as distances, but stores only keys when their value is above 1
     # as keys with value of 1 can't change result unless key is the biggest distance
-    # TODO: maybe store this as set
 
-    timer("_reset")
+    timer("prepare")
 
-    # lastPoint = -1
-
-    # ~~ Store difference in points for diff[distance]
-    # ~~ where value is the number of points that have to get added
-
+    # main loop
     for day in range(days + 1):
 
         fort = futureForts[day]
         dist = grid[fort[0]][fort[1]]
 
-        # print(diffs)
-
-        # # print(distancesAbove, maxDistance)
-        # # print(distances)
-        # timer("beforesort")
-
-        # keys = sorted(distances.keys(), reverse=True)
-
-        # timer("aftersort")
-
-        # accumulator = -1
-        # maximum = 0
-        # for key in keys:
-        #     val = distances[key]
-        #     accumulator += val
-        #     result = accumulator + key
-        #     if result > maximum:
-        #         maximum = result
-
-        # timer("loop")
-        # # print(f"k {len}")
-        # print(maximum)
-
+        timer("loop.start")
         print(max(diffs.values()) if diffs else 0)
+        timer("finding.max")
 
         if fort in forts:
             forts.remove(fort)
@@ -146,42 +108,36 @@ def main():
             if not distances[dist]:
                 del distances[dist]
                 del diffs[dist]
+                del distancesSorted[bisect.bisect_left(distancesSorted, dist)]
 
-            keys = sorted(distances.keys(), reverse=True)
-
-            for key in keys:
-                if key <= dist:
-                    diffs[key] -= 1
+            idx = bisect.bisect_right(distancesSorted, dist)
+            for key in distancesSorted[:idx]:
+                diffs[key] -= 1
+            timer("delete.loop")
 
         else:
             forts.add(fort)
             if dist not in distances:
                 distances[dist] = 1
+                bisect.insort(distancesSorted, dist)
 
-                keys = sorted(distances.keys(), reverse=True)
-
+                distances_sorted = sorted(distances.keys(), reverse=True)
+                timer("adding.sorting")
                 last = dist - 1
 
-                for key in keys:
+                for key in distances_sorted:
                     if key > dist:
-                        # print('difference', diffs[key] - key)
                         last = diffs[key] - key + dist
-
-                # print("last:", last, "inserting", dist)
+                timer("addind.loop")
                 diffs[dist] = last
-                # print("before", diffs)
 
             else:
                 distances[dist] += 1
 
-            keys = sorted(distances.keys(), reverse=True)
-
-            for key in keys:
-                if key <= dist:
-                    diffs[key] += 1
-
-        # print('adding after', dist)
-        # print("after", diffs)
+            idx = bisect.bisect_right(distancesSorted, dist)
+            for key in distancesSorted[:idx]:
+                diffs[key] += 1
+            timer("adding.loop2")
 
         timer("loop-end")
 
@@ -190,12 +146,14 @@ if __name__ == "__main__":
     main()
 
 if __timer_enabled:
-    print(__times)
+    # cool visualiastion
+    s = {k: v for k, v in sorted(__times.items(), key=lambda item: -item[1])}
+    maxLen = max(map(len, __times.keys()))
+    for i in s:
+        print(f"{i} {' '* (maxLen - len(i))} {__times[i]}", file=sys.stderr)
+    # print(__times, file=sys.stderr)
 
 
 # {'_reset': 1.008741855621338, 'beforesort': 3.560652494430542, 'aftersort': 11.85927939414978, 'loop': 76.81238341331482}
 # bad: {'_reset': 1.0260064601898193, 'beforesort': 2.1583003997802734, 'aftersort': 10.668007612228394, 'loop': 112.59294748306274}
 # LOOOOP!!!!
-
-
-# TODO: liczenie tylko elementow których jest więcej niz 1!
