@@ -3,12 +3,13 @@ import subprocess
 import difflib
 import sys
 import time
+from natsort import natsorted
 
 dir = './'
-# dir = './testy_dos'
+dir = './testy_dos'
 
 files = os.listdir(f"{dir}/in")
-files.sort()
+files = natsorted(files)
 
 for file in files:
     fileName = file[:-3]
@@ -26,7 +27,7 @@ for file in files:
     )
     end = time.time()
     timeDiff = round(end - start, 1)
-    print(f"\r Test {fileName} completed in {timeDiff}s")
+    print(f"\rTest {fileName} completed in {timeDiff}s")
 
     if result.returncode:
         print("Error:")

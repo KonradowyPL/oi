@@ -13,25 +13,6 @@ DIRECTIONS = [
     [0, 1],  # up
 ]
 
-# TODO: maybe use numpy 2d array?
-
-
-__timer_enabled = True
-__timer = time.time()
-__times = {}
-
-
-def timer(text: str):
-    if not __timer_enabled:
-        return
-    global __timer
-    t = time.time()
-    # print("Hit", text, round((t - __timer) * 1000, 4), "ms")
-    if text not in __times:
-        __times[text] = 0
-    __times[text] += t - __timer
-    __timer = t
-
 
 def main():
     stdin = sys.stdin.read()
@@ -40,18 +21,19 @@ def main():
     a = data[0].split(" ")
     size, days = int(a[0]), int(a[1])
 
-    # grid = [[0] * size for _ in range(size)]
-    grid = np.zeros((size, size), dtype=np.int16)
+    grid = [[0] * size for _ in range(size)]
 
     forts = set()
 
+    # mark obstructions and forts
     for y, row in enumerate(data[1 : size + 1]):
         for x, char in enumerate(row):
             if char == "#":
-                grid[x, y] = -1
+                grid[x][y] = -1
             if char == "F":
                 forts.add((x, y))
 
+    # parse forts that will be built in the future
     futureForts = []
     for row in data[size + 1 : -1]:
         a = row.split(" ")
@@ -62,23 +44,23 @@ def main():
     queue = deque([(0, 0)])
     maxPossibleDistance = 0
 
+    # floodfill algorithm on the board
     while queue:
         x, y = queue.popleft()
-        distance = grid[x, y] + 1
+        distance = grid[x][y] + 1
 
         for dx, dy in DIRECTIONS:
             nx, ny = x + dx, y + dy
-            if 0 <= nx < size and 0 <= ny < size and grid[nx, ny] == 0:
-                grid[nx, ny] = distance
+            if 0 <= nx < size and 0 <= ny < size and grid[nx][ny] == 0:
+                grid[nx][ny] = distance
                 queue.append((nx, ny))
                 if distance > maxPossibleDistance:
                     maxPossibleDistance = distance
 
-    grid[0, 0] = 0 
-    exit()
+    grid[0][0] = 0
 
     # maps distance to start =>> number of forts that far
-    distances = dict(Counter(grid[fort[0], fort[1]] for fort in forts))
+    distances = dict(Counter(grid[fort[0]][fort[1]] for fort in forts))
 
     # maps distance to fort =>> distance to fort + order in which fort gets selected
     diffs = np.zeros(maxPossibleDistance + 1, dtype=np.int32)
@@ -91,13 +73,9 @@ def main():
 
         diffs[key] = result
 
-    timer("prepare")
-    
     # main loop
     for day in range(days + 1):
-        timer("loop.start")
         print(max(diffs.max(), 0))
-        timer("finding.max")
 
         # next fort
         fort = futureForts[day]
@@ -125,7 +103,7 @@ def main():
                 diffs[dist] = 0
 
                 last = dist - 1
-                for key in sorted(distances.keys(), reverse=True): #pyright:ignore
+                for key in sorted(distances.keys(), reverse=True):  # pyright:ignore
                     if key > dist:
                         last = diffs[key] - key + dist
                 diffs[dist] = last
@@ -137,21 +115,6 @@ def main():
             # move all forts behind it one tile further
             diffs[: dist + 1] += 1
 
-        timer("loop.end")
-
 
 if __name__ == "__main__":
     main()
-
-if __timer_enabled:
-    # cool visualiastion
-    s = {k: v for k, v in sorted(__times.items(), key=lambda item: -item[1])}
-    maxLen = max(map(len, __times.keys()))
-    for i in s:
-        print(f"{i} {' '* (maxLen - len(i))} {__times[i]}", file=sys.stderr)
-
-# ________________________________________________________
-# Executed in  983.89 millis    fish           external
-#    usr time    2.16 secs      0.00 micros    2.16 secs
-#    sys time    0.09 secs    854.00 micros    0.09 secs
-# TOBEAT:  983.89 millis  
