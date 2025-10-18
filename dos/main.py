@@ -90,12 +90,6 @@ def main():
     # same as distances, but stores only keys when their value is above 1
     # as keys with value of 1 can't change result unless key is the biggest distance
     # TODO: maybe store this as set
-    distancesAbove = {key: val for key, val in distances.items() if val > 1}
-
-    maxDistance =  max(distances.keys()) if distances else 0
-        
-    print(distancesAbove)
-    print(distances)
 
     timer("_reset")
 
@@ -113,25 +107,16 @@ def main():
         # print(distances)
         timer("beforesort")
 
-        keys = sorted(distancesAbove.keys(), reverse=True)
+        keys = sorted(distances.keys(), reverse=True)
 
         timer("aftersort")
 
         accumulator = -1
         maximum = 0
-        
-        if (len(keys) == 0 or keys[0] != maxDistance) and maxDistance in distances:
-            val = distances[maxDistance]
-            accumulator += val
-            result = accumulator + maxDistance
-            if result > maximum:
-                maximum = result
-        
         for key in keys:
             val = distances[key]
             accumulator += val
             result = accumulator + key
-            print(key, val, accumulator, result)
             if result > maximum:
                 maximum = result
 
@@ -142,30 +127,18 @@ def main():
         if fort in forts:
             forts.remove(fort)
             distances[dist] -= 1
-            
-            if dist in distancesAbove:
-                distancesAbove[dist] -= 1
-                if distancesAbove[dist] <= 1:
-                    del distancesAbove[dist]
 
             if not distances[dist]:
                 del distances[dist]
-                
-                if dist == maxDistance:
-                    maxDistance = max(distances.keys()) if distances else 0
 
         else:
             forts.add(fort)
             if dist not in distances:
                 distances[dist] = 1
-                if maxDistance < dist:
-                    maxDistance = dist
             else:
                 distances[dist] += 1
-                distancesAbove[dist] = distances[dist]
 
         timer("loop-end")
-        
 
 
 if __name__ == "__main__":
