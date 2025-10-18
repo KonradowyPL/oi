@@ -16,7 +16,7 @@ DIRECTIONS = [
 # TODO: maybe use numpy 2d array?
 
 
-__timer_enabled = True
+__timer_enabled = False
 __timer = time.time()
 __times = {}
 
@@ -26,7 +26,7 @@ def timer(text: str):
         return
     global __timer
     t = time.time()
-    print("Hit", text, round((t - __timer) * 1000, 4), "ms")
+    # print("Hit", text, round((t - __timer) * 1000, 4), "ms")
     if text not in __times:
         __times[text] = 0
     __times[text] += t - __timer
@@ -87,46 +87,97 @@ def main():
 
     distances = dict(Counter(sorted(grid[fort[0]][fort[1]] for fort in forts)))
 
+    # same as distances, but stores only keys when their value is above 1
+    # as keys with value of 1 can't change result unless key is the biggest distance
+    # TODO: maybe store this as set
+    distancesAbove = {key: val for key, val in distances.items() if val > 1}
+
+    maxDistance =  max(distances.keys()) if distances else 0
+        
+    print(distancesAbove)
+    print(distances)
+
     timer("_reset")
-    
+
+    # lastPoint = -1
+
+    # ~~ Store difference in points for diff[distance]
+    # ~~ where value is the number of points that have to get added
+
     for day in range(days + 1):
+
+        fort = futureForts[day]
+        dist = grid[fort[0]][fort[1]]
+
+        # print(distancesAbove, maxDistance)
         # print(distances)
         timer("beforesort")
-        keys = sorted(distances.keys(), reverse=True)
+
+        keys = sorted(distancesAbove.keys(), reverse=True)
+
         timer("aftersort")
 
         accumulator = -1
         maximum = 0
+        
+        if (len(keys) == 0 or keys[0] != maxDistance) and maxDistance in distances:
+            val = distances[maxDistance]
+            accumulator += val
+            result = accumulator + maxDistance
+            if result > maximum:
+                maximum = result
+        
         for key in keys:
             val = distances[key]
             accumulator += val
-            # print(f"val {val} key {key} acc {accumulator}")
-            # maximum = max(maximum, accumulator + key)
             result = accumulator + key
+            print(key, val, accumulator, result)
             if result > maximum:
                 maximum = result
 
         timer("loop")
-        print(f"k {len(keys)}")
+        # print(f"k {len}")
         print(maximum)
 
-        fort = futureForts[day]
-        dist = grid[fort[0]][fort[1]]
         if fort in forts:
             forts.remove(fort)
             distances[dist] -= 1
+            
+            if dist in distancesAbove:
+                distancesAbove[dist] -= 1
+                if distancesAbove[dist] <= 1:
+                    del distancesAbove[dist]
+
             if not distances[dist]:
                 del distances[dist]
+                
+                if dist == maxDistance:
+                    maxDistance = max(distances.keys()) if distances else 0
+
         else:
             forts.add(fort)
             if dist not in distances:
                 distances[dist] = 1
+                if maxDistance < dist:
+                    maxDistance = dist
             else:
                 distances[dist] += 1
+                distancesAbove[dist] = distances[dist]
+
+        timer("loop-end")
+        
 
 
 if __name__ == "__main__":
     main()
 
+if __timer_enabled:
+    print(__times)
 
-print(__times)
+
+# {'_reset': 1.008741855621338, 'beforesort': 3.560652494430542, 'aftersort': 11.85927939414978, 'loop': 76.81238341331482}
+# bad: {'_reset': 1.0260064601898193, 'beforesort': 2.1583003997802734, 'aftersort': 10.668007612228394, 'loop': 112.59294748306274}
+# LOOOOP!!!!
+
+
+# TODO: liczenie tylko elementow których jest więcej niz 1!
