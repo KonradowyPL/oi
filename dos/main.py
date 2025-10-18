@@ -77,15 +77,14 @@ def main():
 
     grid[0][0] = 0
 
+    # maps distance to start =>> number of forts that far
     distances = dict(Counter(grid[fort[0]][fort[1]] for fort in forts))
 
-    # diffs = {}
-
+    # maps distance to fort =>> distance to fort + order in which fort gets selected
     diffs = np.zeros(maxPossibleDistance + 1, dtype=np.int32)
 
     accumulator = -1
-    distancesSorted = sorted(distances.keys())
-    for key in reversed(distancesSorted):
+    for key in sorted(distances.keys(), reverse=True):
         val = distances[key]
         accumulator += val
         result = accumulator + key
@@ -105,44 +104,40 @@ def main():
         dist = grid[fort[0]][fort[1]]
 
         if fort in forts:
-            forts.remove(fort)  # remove fort
-            distances[dist] -= 1  # remove fort distances
+            # removing fort
+            forts.remove(fort)
+            distances[dist] -= 1
 
+            # deleting it from lists
             if not distances[dist]:
                 del distances[dist]
                 diffs[dist] = 0
-                del distancesSorted[bisect.bisect_left(distancesSorted, dist)]
 
-            idx = bisect.bisect_right(distancesSorted, dist)
-            for key in distancesSorted[:idx]:
-                diffs[key] -= 1
-            timer("delete.loop")
+            # make all forts behind it 1 closer
+            diffs[: dist + 1] -= 1
 
         else:
+            # adding fort
             forts.add(fort)
             if dist not in distances:
+                # fist fort of that distance
                 distances[dist] = 1
-                bisect.insort(distancesSorted, dist)
+                diffs[dist] = 0
 
-                distances_sorted = sorted(distances.keys(), reverse=True)
-                timer("adding.sorting")
                 last = dist - 1
-
-                for key in distances_sorted:
+                for key in sorted(distances.keys(), reverse=True):
                     if key > dist:
                         last = diffs[key] - key + dist
-                timer("addind.loop")
                 diffs[dist] = last
 
             else:
+                # add fort to forts of the same distance
                 distances[dist] += 1
 
-            idx = bisect.bisect_right(distancesSorted, dist)
-            for key in distancesSorted[:idx]:
-                diffs[key] += 1
-            timer("adding.loop2")
+            # move all forts behind it one tile further
+            diffs[: dist + 1] += 1
 
-        timer("loop-end")
+        timer("loop.end")
 
 
 if __name__ == "__main__":
@@ -154,9 +149,3 @@ if __timer_enabled:
     maxLen = max(map(len, __times.keys()))
     for i in s:
         print(f"{i} {' '* (maxLen - len(i))} {__times[i]}", file=sys.stderr)
-    # print(__times, file=sys.stderr)
-
-
-# {'_reset': 1.008741855621338, 'beforesort': 3.560652494430542, 'aftersort': 11.85927939414978, 'loop': 76.81238341331482}
-# bad: {'_reset': 1.0260064601898193, 'beforesort': 2.1583003997802734, 'aftersort': 10.668007612228394, 'loop': 112.59294748306274}
-# LOOOOP!!!!
