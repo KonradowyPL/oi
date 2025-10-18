@@ -85,7 +85,18 @@ def main():
 
     # main loop
 
-    distances = dict(Counter(sorted(grid[fort[0]][fort[1]] for fort in forts)))
+    distances = dict(Counter(grid[fort[0]][fort[1]] for fort in forts))
+
+    diffs = {}
+
+    accumulator = -1
+    keys = sorted(distances.keys(), reverse=True)
+    for key in keys:
+        val = distances[key]
+        accumulator += val
+        result = accumulator + key
+
+        diffs[key] = result
 
     # same as distances, but stores only keys when their value is above 1
     # as keys with value of 1 can't change result unless key is the biggest distance
@@ -103,26 +114,30 @@ def main():
         fort = futureForts[day]
         dist = grid[fort[0]][fort[1]]
 
-        # print(distancesAbove, maxDistance)
-        # print(distances)
-        timer("beforesort")
+        # print(diffs)
 
-        keys = sorted(distances.keys(), reverse=True)
+        # # print(distancesAbove, maxDistance)
+        # # print(distances)
+        # timer("beforesort")
 
-        timer("aftersort")
+        # keys = sorted(distances.keys(), reverse=True)
 
-        accumulator = -1
-        maximum = 0
-        for key in keys:
-            val = distances[key]
-            accumulator += val
-            result = accumulator + key
-            if result > maximum:
-                maximum = result
+        # timer("aftersort")
 
-        timer("loop")
-        # print(f"k {len}")
-        print(maximum)
+        # accumulator = -1
+        # maximum = 0
+        # for key in keys:
+        #     val = distances[key]
+        #     accumulator += val
+        #     result = accumulator + key
+        #     if result > maximum:
+        #         maximum = result
+
+        # timer("loop")
+        # # print(f"k {len}")
+        # print(maximum)
+
+        print(max(diffs.values()) if diffs else 0)
 
         if fort in forts:
             forts.remove(fort)
@@ -130,13 +145,43 @@ def main():
 
             if not distances[dist]:
                 del distances[dist]
+                del diffs[dist]
+
+            keys = sorted(distances.keys(), reverse=True)
+
+            for key in keys:
+                if key <= dist:
+                    diffs[key] -= 1
 
         else:
             forts.add(fort)
             if dist not in distances:
                 distances[dist] = 1
+
+                keys = sorted(distances.keys(), reverse=True)
+
+                last = dist - 1
+
+                for key in keys:
+                    if key > dist:
+                        # print('difference', diffs[key] - key)
+                        last = diffs[key] - key + dist
+
+                # print("last:", last, "inserting", dist)
+                diffs[dist] = last
+                # print("before", diffs)
+
             else:
                 distances[dist] += 1
+
+            keys = sorted(distances.keys(), reverse=True)
+
+            for key in keys:
+                if key <= dist:
+                    diffs[key] += 1
+
+        # print('adding after', dist)
+        # print("after", diffs)
 
         timer("loop-end")
 

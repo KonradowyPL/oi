@@ -1,18 +1,23 @@
 import os
 import subprocess
 import difflib
+import sys
 import time
 
-files = os.listdir("./in")
+dir = './'
+# dir = './testy_dos'
+
+files = os.listdir(f"{dir}/in")
 files.sort()
 
 for file in files:
     fileName = file[:-3]
 
-    print("Running test", fileName, end='')
+    print("Running test", fileName, end="")
+    sys.stdout.flush()
     start = time.time()
 
-    fileData = open(f"./in/{fileName}.in").read()
+    fileData = open(f"{dir}/in/{fileName}.in").read()
     result = subprocess.run(
         ["python", "main.py"],
         input=fileData,
@@ -20,27 +25,27 @@ for file in files:
         text=True,
     )
     end = time.time()
-    timeDiff = round(end-start,1)
+    timeDiff = round(end - start, 1)
     print(f"\r Test {fileName} completed in {timeDiff}s")
-    
+
     if result.returncode:
         print("Error:")
         print(result.stdout)
         print(result.stderr)
         break
-    
-    data = result.stdout.strip()
-    expected = open(f"./out/{fileName}.out").read().strip()
 
-    if (expected != data):
+    data = result.stdout.strip()
+    expected = open(f"{dir}/out/{fileName}.out").read().strip()
+
+    if expected != data:
         print("Failed:")
-        
+
         diff = difflib.unified_diff(
             expected.splitlines(),
             data.splitlines(),
-            fromfile='expected',
-            tofile='got',
-            lineterm=''
+            fromfile="expected",
+            tofile="got",
+            lineterm="",
         )
-        print('\n'.join(diff))
+        print("\n".join(diff))
         break
