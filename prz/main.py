@@ -110,7 +110,7 @@ def visitWebpage(name):
 
     numMoves += keys
 
-    if tabLen < len(name):
+    if tabLen <= len(name):
         buffer += "T" + "B" * (len(lastVisit) - prefixLen) + name[prefixLen:] + "E"
     else:
         buffer += name + "E"
@@ -132,12 +132,15 @@ def visitWebpage(name):
 
 
 # accually visiting keys:
-def visitTree(prefix, currentTree):
+def visitTree(prefix, currentTree,):
     # print("called with", prefix, currentTree)
     # longest key has to be last
     # we don't care about the rest
-    longestKey = max(currentTree, key=len)
-    for key in currentTree:
+    # longestKey = max(currentTree, key=len)
+    sortedKeys = sorted(currentTree, key=len)
+    longestKey = sortedKeys[-1]
+    
+    for key in sortedKeys:
         if key == longestKey:
             continue
         if type(currentTree[key]) == str:
@@ -162,5 +165,8 @@ visitTree("", tree)
 #  -> czzzz
 
 
-print(numMoves)
+print(len(buffer))
 print(buffer)
+
+
+# print(tree)

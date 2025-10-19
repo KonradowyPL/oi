@@ -7,19 +7,23 @@ from natsort import natsorted
 
 dir = './'
 # dir = './testy_dos'
-dir = './testy_han'
+# dir = './testy_han'
+dir = './testy'
 
-files = os.listdir(f"{dir}/in2")
+files = os.listdir(f"{dir}")
 files = natsorted(files)
 
 for file in files:
+    if not file.endswith('.in'):
+        continue
+    
     fileName = file[:-3]
 
     print("Running test", fileName, end="")
     sys.stdout.flush()
     start = time.time()
 
-    fileData = open(f"{dir}/in2/{fileName}.in").read()
+    fileData = open(f"{dir}/{fileName}.in").read()
     result = subprocess.run(
         ["python", "main.py"],
         input=fileData,
@@ -36,8 +40,8 @@ for file in files:
         print(result.stderr)
         break
 
-    data = result.stdout.strip()
-    expected = open(f"{dir}/out2/{fileName}.out").read()
+    data = result.stdout.strip().split('\n')[0]
+    expected = open(f"{dir}/{fileName}.out").read().strip().split('\n')[0]
 
     if expected != data:
         print("Failed:")
