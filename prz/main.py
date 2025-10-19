@@ -2,9 +2,10 @@ keywords = [
     "aaaaba",
     "aaaaczzz",
     "aaaadb",
-    "zada",
-    "zawe",
-    "zawd",
+    # "zada",
+    # "zawe",
+    # "zawd",
+    # "zapi"
 ]
 
 
@@ -15,25 +16,24 @@ tree: dict = {keywords[0]: ""}
 def addToTree(key):
     global tree
 
-    # TODO: traverse tree
-
-    # if type(tree) == str:
-    #     prefixLen = 0
-    #     for prefixLen in range(min(len(tree), len(key))):
-    #         if tree[prefixLen] != key[prefixLen]:
-    #             break
-
-    #     # split tree to two branches
-    #     branch = tree[:prefixLen]
-    #     a = tree[prefixLen:]
-    #     b = key[prefixLen:]
-
-    #     tree = {branch:[a,b]}
-
-    #     print(prefixLen, branch, a, b)
-
     currentTree = tree
-    
+    while True:
+        for treeKey in currentTree:
+            if key[0] == treeKey[0]:
+                prefixLen = 0
+                for prefixLen in range(min(len(treeKey), len(key))):
+                    if treeKey[prefixLen] != key[prefixLen]:
+                        break
+                else:
+                    prefixLen += 1
+            
+                if prefixLen == len(treeKey):
+                    # matched entire keyword
+                    currentTree = currentTree[treeKey]
+                    key = key[prefixLen:]
+                    break
+        break
+                
     for treeKey in currentTree:
         # find if there is a key that start with the same letter
         if key[0] == treeKey[0]:
@@ -64,7 +64,22 @@ def addToTree(key):
 
 for key in keywords[1:]:
     addToTree(key)
-    print(currentTree)
+    
+    print(tree)
+
+
+# accually visiting keys:
+
+# longest key has to be last
+# we don't care about the rest
+longestKey = max(tree, key=len)
+for key in tree:
+    if key == longestKey:
+        continue
+    print("visiting", key)
+print("visiting", longestKey)
+
+
 
 # building the tree
 
