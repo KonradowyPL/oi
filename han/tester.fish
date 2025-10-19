@@ -1,4 +1,4 @@
- for inFile in in2/*.in
+ for inFile in testy_han/in2/*.in
     begin
         cat $inFile
         python main.py < $inFile
