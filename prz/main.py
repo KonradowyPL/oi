@@ -2,10 +2,10 @@ keywords = [
     "aaaaba",
     "aaaaczzz",
     "aaaadb",
-    # "zada",
-    # "zawe",
-    # "zawd",
-    # "zapi"
+    "zada",
+    "zawe",
+    "zawd",
+    "zapi"
 ]
 
 
@@ -26,14 +26,14 @@ def addToTree(key):
                         break
                 else:
                     prefixLen += 1
-            
+
                 if prefixLen == len(treeKey):
                     # matched entire keyword
                     currentTree = currentTree[treeKey]
                     key = key[prefixLen:]
                     break
         break
-                
+
     for treeKey in currentTree:
         # find if there is a key that start with the same letter
         if key[0] == treeKey[0]:
@@ -59,30 +59,40 @@ def addToTree(key):
                 currentTree[branch] = newDat
 
             return
-    
-    currentTree[key] = ''
 
+    currentTree[key] = ""
+
+
+# building the tree
 for key in keywords[1:]:
     addToTree(key)
-    
+
     print(tree)
 
 
 # accually visiting keys:
+def visitTree(prefix, currentTree):
+    print("called with", prefix, currentTree)
+    # longest key has to be last
+    # we don't care about the rest
+    longestKey = max(currentTree, key=len)
+    for key in currentTree:
+        if key == longestKey:
+            continue
+        if type(currentTree[key]) == str:
+            print("webpage", prefix + key)
+            continue
+        # print("visiting", prefix, key)
+        visitTree(prefix + key, currentTree[key])
 
-# longest key has to be last
-# we don't care about the rest
-longestKey = max(tree, key=len)
-for key in tree:
-    if key == longestKey:
-        continue
-    print("visiting", key)
-print("visiting", longestKey)
+    if type(currentTree[longestKey]) == str:
+        print("webpage", prefix + longestKey)
+        return
+    # print("visiting", longestKey)
+    visitTree(prefix + longestKey, currentTree[longestKey])
 
 
-
-# building the tree
-
+visitTree("", tree)
 
 # decision tree:
 # aaaa:
