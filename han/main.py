@@ -1,5 +1,3 @@
-#!/bin/python
-
 import sys
 
 
@@ -21,7 +19,6 @@ def move(start: int, end: int, stacks: list, itemMap: dict):
     itemMap[item] = end
     numMoves += 1
 
-    # print("moving", start, "->", end)
     buffer.append((start + 1, end + 1))
 
 
@@ -33,7 +30,6 @@ def prepare(stacks: list, itemMap: dict):
         if item != index + 1:
             break
     else:
-        # print("1 is good")
         return  # no problems
 
     # check if it is possible to move 1 to a empty slot
@@ -79,9 +75,6 @@ def main():
         for item in items:
             itemMap[item] = index
 
-    # print(stacks)
-    # print(itemMap)
-
     prepare(stacks, itemMap)
 
     one = itemMap[1]
@@ -89,7 +82,6 @@ def main():
     for num in range(1, maxNum + 1, 1):
         stack = itemMap[num]
         if stack == one:
-            # numMoves += 1
             continue
 
         if not printedMoves:
@@ -98,7 +90,6 @@ def main():
                 print(line[0], line[1])
             printedMoves = True
 
-        # move(stack, one, stacks, itemMap)
         print(stack + 1, one + 1)
 
     if not printedMoves:
