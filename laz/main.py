@@ -1,7 +1,7 @@
 import math
 import random
 import sys
-from typing import Sequence
+import time
 
 
 def primeFactors(n):
@@ -23,19 +23,19 @@ def commonPrimeFactors(a, b):
 
 
 def bruteForce(a, b) -> str:
-    print("Using brute force")
+    # print("Using brute force")
     # TODO: is it true?
-    if a == b:
-        return "L" * (a - 1) + "D"
+    # if a == b:
+    #     return "L" * (a - 1) + "D"
 
     for d in range(1, min(a, b)):
         if visitsAllTiles(a, b, d):
-            print("brute force passed for", a, b, d)
+            # print("brute force passed for", a, b, d)
             return "D" * d + "L"
         # if visitsAllTiles(b, a, d):
         #     return "D" * d + "L"
 
-    print("Brute force not found")
+    # print("Brute force not found")
     if a > b:
         return "D" * (b - 1) + "L"
     return "L" * (a - 1) + "D"
@@ -54,9 +54,9 @@ def visitsAllTiles(width: int, height: int, n: int) -> bool:
 
 def generateSequence(n, m) -> str:
     if n == 1:
-        return "L"
-    elif m == 1:
         return "D"
+    elif m == 1:
+        return "L"
 
     factors = commonPrimeFactors(n, m)
     # no common factors
@@ -71,7 +71,7 @@ def generateSequence(n, m) -> str:
 
     if n % mul == 0 and m % mul == 0:
         # no easy solution
-        return bruteForce(n,m)
+        return bruteForce(n, m)
 
     factorsSolution = vertical * (mul - 1) + horizontal
 
@@ -94,18 +94,17 @@ def generateSequence(n, m) -> str:
 # exit(0)
 
 
-def test(w, h):
-    print(
-        f"Running test, n = {w}, m = {h}",
-    )  # end= "")
+def test(h, w):
+    print(f"Running test, n = {w}, m = {h}")
     sys.stdout.flush()
 
     seqIndex = 0
 
     x = y = 0
-
-    seq = generateSequence(w, h)
-    print(seq)
+    start = time.time()
+    seq = generateSequence(h, w)
+    end = time.time()
+    print(seq, end="")
     stood = 0
 
     grid = [[0] * w for _ in range(h)]
@@ -120,13 +119,13 @@ def test(w, h):
 
         char = seq[seqIndex]
 
-        if char == "L":
-            x, y = ((x - 1) % w, y)
-        if char == "P":
-            x, y = ((x + 1) % w, y)
         if char == "G":
-            x, y = (x, (y - 1) % h)
+            x, y = ((x - 1) % w, y)
         if char == "D":
+            x, y = ((x + 1) % w, y)
+        if char == "L":
+            x, y = (x, (y - 1) % h)
+        if char == "P":
             x, y = (x, (y + 1) % h)
 
         if stood >= w * h:
@@ -138,20 +137,22 @@ def test(w, h):
         if seqIndex >= len(seq):
             seqIndex = 0
 
-        for rowId, row in enumerate(grid):
-            string = "".join(list(map(str,row)))
-            print(string)
+        # for rowId, row in enumerate(grid):
+        #     string = "".join(list(map(str,row)))
+        #     print(string)
 
-        # # time.sleep(1)
-        print(f'\033[{h + 1}A')
+        # # # time.sleep(1)
+        # print(f'\033[{h + 1}A')
 
-    print(f"test n = {w}, m = {h} succesfull with len {len(seq)}")
-
-
-# while True:
-#     n = random.randint(1, 20)
-#     m = random.randint(1, 20)
-#     test(n, m)
+    print(
+        f"\033[1A\rtest n = {w}, m = {h} succesfull with len {len(seq)}, after {round(end-start,3)}s\n"
+    )
 
 
-test(1, 15)
+while True:
+    n = random.randint(1, 1000)
+    m = random.randint(1, 1000)
+    test(n, m)
+
+
+# test(9, 18)
