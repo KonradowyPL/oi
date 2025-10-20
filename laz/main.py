@@ -4,22 +4,22 @@ import sys
 import time
 
 
-def primeFactors(n):
-    factors = set()
-    i = 2
-    while i * i <= n:
-        while n % i == 0:
-            factors.add(i)
-            n //= i
-        i += 1
-    if n > 1:
-        factors.add(n)
+# def primeFactors(n):
+#     factors = set()
+#     i = 2
+#     while i * i <= n:
+#         while n % i == 0:
+#             factors.add(i)
+#             n //= i
+#         i += 1
+#     if n > 1:
+#         factors.add(n)
 
-    return factors
+#     return factors
 
 
-def commonPrimeFactors(a, b):
-    return primeFactors(a) & primeFactors(b)
+# def commonPrimeFactors(a, b):
+#     return primeFactors(a) & primeFactors(b)
 
 
 def bruteForce(a, b) -> str:
@@ -41,8 +41,6 @@ def bruteForce(a, b) -> str:
     return "L" * (a - 1) + "D"
 
 
-def lcm(a, b):
-    return a // math.gcd(a, b) * b
 
 
 def visitsAllTiles(width: int, height: int, n: int) -> bool:
@@ -51,31 +49,33 @@ def visitsAllTiles(width: int, height: int, n: int) -> bool:
     g = math.gcd(height, n)
     return math.gcd(width, height // g) == 1
 
+# def lcm(a, b):
+#     return a // math.gcd(a, b) * b
 
-def generateSequence(n, m) -> str:
-    if n == 1:
-        return "D"
-    elif m == 1:
-        return "L"
+# def generateSequence(n, m) -> str:
+#     if n == 1:
+#         return "D"
+#     elif m == 1:
+#         return "L"
 
-    factors = commonPrimeFactors(n, m)
-    # no common factors
-    if len(factors) == 0:
-        return "LD"
+#     factors = commonPrimeFactors(n, m)
+#     # no common factors
+#     if len(factors) == 0:
+#         return "LD"
 
-    mul = math.prod(factors)
-    # print("mul", mul, "factors", factors)
+#     mul = math.prod(factors)
+#     # print("mul", mul, "factors", factors)
 
-    vertical = "L" if n % mul == 0 else "D"
-    horizontal = "D" if n % mul == 0 else "L"
+#     vertical = "L" if n % mul == 0 else "D"
+#     horizontal = "D" if n % mul == 0 else "L"
 
-    if n % mul == 0 and m % mul == 0:
-        # no easy solution
-        return bruteForce(n, m)
+#     if n % mul == 0 and m % mul == 0:
+#         # no easy solution
+#         return bruteForce(n, m)
 
-    factorsSolution = vertical * (mul - 1) + horizontal
+#     factorsSolution = vertical * (mul - 1) + horizontal
 
-    return factorsSolution
+#     return factorsSolution
 
 
 # x = (dx * h) mod w
@@ -102,7 +102,7 @@ def test(h, w):
 
     x = y = 0
     start = time.time()
-    seq = generateSequence(h, w)
+    seq = bruteForce(h, w)
     end = time.time()
     print(seq, end="")
     stood = 0

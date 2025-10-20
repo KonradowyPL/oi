@@ -4,19 +4,19 @@ from math import gcd
 def lcm(a, b):
     return a // gcd(a, b) * b
 
-def visitsAllTiles(width: int, height: int, n: int) -> bool:
-    if width <= 0 or height <= 0:
-        return False
+# def visitsAllTiles(width: int, height: int, n: int) -> bool:
+#     if width <= 0 or height <= 0:
+#         return False
 
-    period = lcm(width * (n + 1), height)
-    seen = [[False] * height for _ in range(width)]
+#     period = lcm(width * (n + 1), height)
+#     seen = [[False] * height for _ in range(width)]
 
-    for t in range(period):
-        x = (t // (n + 1)) % width
-        y = t % height
-        seen[x][y] = True
+#     for t in range(period):
+#         x = (t // (n + 1)) % width
+#         y = t % height
+#         seen[x][y] = True
         
-    return all(all(col) for col in seen)
+#     return all(all(col) for col in seen)
 
 def visitsAllTiles(width: int, height: int, n: int) -> bool:
     if width <= 0 or height <= 0:
