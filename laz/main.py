@@ -15,12 +15,41 @@ def primeFactors(n):
     if n > 1:
         factors.add(n)
 
-    print(f"factors: {factors}")
     return factors
 
 
 def commonPrimeFactors(a, b):
     return primeFactors(a) & primeFactors(b)
+
+
+def bruteForce(a, b) -> str:
+    print("Using brute force")
+    # TODO: is it true?
+    if a == b:
+        return "L" * (a - 1) + "D"
+
+    for d in range(1, min(a, b)):
+        if visitsAllTiles(a, b, d):
+            print("brute force passed for", a, b, d)
+            return "D" * d + "L"
+        # if visitsAllTiles(b, a, d):
+        #     return "D" * d + "L"
+
+    print("Brute force not found")
+    if a > b:
+        return "D" * (b - 1) + "L"
+    return "L" * (a - 1) + "D"
+
+
+def lcm(a, b):
+    return a // math.gcd(a, b) * b
+
+
+def visitsAllTiles(width: int, height: int, n: int) -> bool:
+    if width <= 0 or height <= 0:
+        return False
+    g = math.gcd(height, n)
+    return math.gcd(width, height // g) == 1
 
 
 def generateSequence(n, m) -> str:
@@ -35,36 +64,40 @@ def generateSequence(n, m) -> str:
         return "LD"
 
     mul = math.prod(factors)
-    print("mul", mul, "factors", factors)
+    # print("mul", mul, "factors", factors)
 
     vertical = "L" if n % mul == 0 else "D"
     horizontal = "D" if n % mul == 0 else "L"
 
     if n % mul == 0 and m % mul == 0:
-        # brak ładnej, krótkiej opcji
-        if n > m:
-            return "L" * (m - 1) + "D"
-        return "D" * (n - 1) + "L"
+        # no easy solution
+        return bruteForce(n,m)
 
     factorsSolution = vertical * (mul - 1) + horizontal
 
     return factorsSolution
 
 
+# x = (dx * h) mod w
+# smallest dx where x != 0
+
 # stdin = sys.stdin.read()
 # data = stdin.split("\n")
 
 # a = data[0].split(" ")
 # n, m = int(a[0]), int(a[1])
-n = 2 * 7
-m = 2 * 11
-seq = generateSequence(n, m)
-print(len(seq))
-print(seq)
-exit(0)
+# n = 9
+# m = 6
+# seq = generateSequence(n, m)
+# print(len(seq))
+# print(seq)
+# exit(0)
+
 
 def test(w, h):
-    print(f"Running test, n = {w}, m = {h}\r", end= "")
+    print(
+        f"Running test, n = {w}, m = {h}",
+    )  # end= "")
     sys.stdout.flush()
 
     seqIndex = 0
@@ -72,6 +105,7 @@ def test(w, h):
     x = y = 0
 
     seq = generateSequence(w, h)
+    print(seq)
     stood = 0
 
     grid = [[0] * w for _ in range(h)]
@@ -79,39 +113,45 @@ def test(w, h):
     while True:
         if grid[y][x] == 0:
             stood += 1
-            grid[y][x] += 1
 
-        if grid[y][x] > 1:
+        grid[y][x] += 1
+        if grid[y][x] > 5:
             raise RuntimeError
 
         char = seq[seqIndex]
 
-        if char == "G":
-            x, y = ((x - 1) % w, y)
-        if char == "D":
-            x, y = ((x + 1) % w, y)
         if char == "L":
-            x, y = (x, (y - 1) % h)
+            x, y = ((x - 1) % w, y)
         if char == "P":
+            x, y = ((x + 1) % w, y)
+        if char == "G":
+            x, y = (x, (y - 1) % h)
+        if char == "D":
             x, y = (x, (y + 1) % h)
 
-        if stood == w * h:
+        if stood >= w * h:
             break
+
+        # print(x, y, seqIndex)
 
         seqIndex += 1
         if seqIndex >= len(seq):
             seqIndex = 0
-        # for rowId, row in enumerate(grid):
-        #     string = "".join(row)
-        #     print(string)
 
-        # time.sleep(1)
-        # print(f'\033[{h + 1}A')
+        for rowId, row in enumerate(grid):
+            string = "".join(list(map(str,row)))
+            print(string)
+
+        # # time.sleep(1)
+        print(f'\033[{h + 1}A')
 
     print(f"test n = {w}, m = {h} succesfull with len {len(seq)}")
 
 
-while True:
-    n = random.randint(1, 1000)
-    m = random.randint(1, 1000)
-    test(n, m)
+# while True:
+#     n = random.randint(1, 20)
+#     m = random.randint(1, 20)
+#     test(n, m)
+
+
+test(1, 15)
