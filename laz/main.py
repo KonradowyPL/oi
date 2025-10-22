@@ -1,158 +1,52 @@
 import math
-import random
 import sys
-import time
 
 
-# def primeFactors(n):
-#     factors = set()
-#     i = 2
-#     while i * i <= n:
-#         while n % i == 0:
-#             factors.add(i)
-#             n //= i
-#         i += 1
-#     if n > 1:
-#         factors.add(n)
+def lcm(a, b):
+    return a // math.gcd(a, b) * b
 
-#     return factors
-
-
-# def commonPrimeFactors(a, b):
-#     return primeFactors(a) & primeFactors(b)
-
-
-def bruteForce(a, b) -> str:
-    # print("Using brute force")
-    # TODO: is it true?
-    # if a == b:
-    #     return "L" * (a - 1) + "D"
-
-    for d in range(1, min(a, b)):
-        if visitsAllTiles(a, b, d):
-            # print("brute force passed for", a, b, d)
-            return "D" * d + "L"
-        # if visitsAllTiles(b, a, d):
-        #     return "D" * d + "L"
-
-    # print("Brute force not found")
-    if a > b:
-        return "D" * (b - 1) + "L"
-    return "L" * (a - 1) + "D"
-
-
-
-
-def visitsAllTiles(width: int, height: int, n: int) -> bool:
+# function that calcylates if
+# basing on a pattern:
+# n moves down, 1 move right
+# user will eventually stand on all tiles.
+def validSolution(width: int, height: int, n: int) -> bool:
+    """
+    Exact test: iterate all elementary steps in one full period and mark the
+    exact tiles visited. Returns True iff every tile (x,y) is visited.
+    """
     if width <= 0 or height <= 0:
         return False
-    g = math.gcd(height, n)
-    return math.gcd(width, height // g) == 1
 
-# def lcm(a, b):
-#     return a // math.gcd(a, b) * b
+    period = lcm(width * (n + 1), height)   # period in elementary steps
+    seen = [[False] * height for _ in range(width)]
 
-# def generateSequence(n, m) -> str:
-#     if n == 1:
-#         return "D"
-#     elif m == 1:
-#         return "L"
+    for t in range(period):
+        x = (t // (n + 1)) % width
+        y = t % height
+        seen[x][y] = True
 
-#     factors = commonPrimeFactors(n, m)
-#     # no common factors
-#     if len(factors) == 0:
-#         return "LD"
+    return all(all(col) for col in seen)
 
-#     mul = math.prod(factors)
-#     # print("mul", mul, "factors", factors)
+# brute forces the validSolutionFunction on all possible parameters
+def bruteForce(a: int, b: int) -> str:
+    for d in range(1, max(a, b)):
+        if validSolution(a, b, d):
+            return "D" * d + "P"
+        if validSolution(b, a, d):
+            return "P" * d + "D"
 
-#     vertical = "L" if n % mul == 0 else "D"
-#     horizontal = "D" if n % mul == 0 else "L"
-
-#     if n % mul == 0 and m % mul == 0:
-#         # no easy solution
-#         return bruteForce(n, m)
-
-#     factorsSolution = vertical * (mul - 1) + horizontal
-
-#     return factorsSolution
+    if a > b:
+        return "D" * (b - 1) + "P"
+    return "P" * (a - 1) + "D"
 
 
-# x = (dx * h) mod w
-# smallest dx where x != 0
+if __name__ == "__main__":
+    stdin = sys.stdin.read()
+    data = stdin.split("\n")
 
-# stdin = sys.stdin.read()
-# data = stdin.split("\n")
+    a = data[0].split(" ")
+    n, m = int(a[0]), int(a[1])
 
-# a = data[0].split(" ")
-# n, m = int(a[0]), int(a[1])
-# n = 9
-# m = 6
-# seq = generateSequence(n, m)
-# print(len(seq))
-# print(seq)
-# exit(0)
-
-
-def test(h, w):
-    print(f"Running test, n = {w}, m = {h}")
-    sys.stdout.flush()
-
-    seqIndex = 0
-
-    x = y = 0
-    start = time.time()
-    seq = bruteForce(h, w)
-    end = time.time()
-    print(seq, end="")
-    stood = 0
-
-    grid = [[0] * w for _ in range(h)]
-
-    while True:
-        if grid[y][x] == 0:
-            stood += 1
-
-        grid[y][x] += 1
-        if grid[y][x] > 5:
-            raise RuntimeError
-
-        char = seq[seqIndex]
-
-        if char == "G":
-            x, y = ((x - 1) % w, y)
-        if char == "D":
-            x, y = ((x + 1) % w, y)
-        if char == "L":
-            x, y = (x, (y - 1) % h)
-        if char == "P":
-            x, y = (x, (y + 1) % h)
-
-        if stood >= w * h:
-            break
-
-        # print(x, y, seqIndex)
-
-        seqIndex += 1
-        if seqIndex >= len(seq):
-            seqIndex = 0
-
-        # for rowId, row in enumerate(grid):
-        #     string = "".join(list(map(str,row)))
-        #     print(string)
-
-        # # # time.sleep(1)
-        # print(f'\033[{h + 1}A')
-
-    print(
-        f"\033[1A\rtest n = {w}, m = {h} succesfull with len {len(seq)}, after {round(end-start,3)}s\n"
-    )
-
-
-while True:
-    n = random.randint(1, 1000)
-    m = random.randint(1, 1000)
-    test(n, m)
-
-
-# test(9, 18)
+    seq = bruteForce(n, m)
+    print(len(seq))
+    print(seq)
