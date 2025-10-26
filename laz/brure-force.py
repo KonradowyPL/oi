@@ -92,8 +92,8 @@ from main import calculate
 
 
 # TODO: solution where width < height
-for height in range(2, 10):
-    for width in range(height, 10):
+for height in range(2, 20):
+    for width in range(height, 20):
 
     # for height in range(2, 10):
         bf = calculate(height, width)
