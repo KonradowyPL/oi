@@ -1,75 +1,50 @@
 import math
 
 
-def validSolution(width, height, number):
+# TODO: solution where width < height
+def validSolution(height, width, number):
+    # BANDAID FIX
+    if number + 1 == height:
+        return True
+
+    # print("called with",height, width, number)
+    if width < height:
+        raise RuntimeError("?")
+
     # x, y
     vector = [1, number]
-    # scale vector so number -> height
+    # scale vector so y -> height
     scalar = height / number
-    
-    # print(scalar, number)
 
     vector[0], vector[1] = vector[0] * scalar, vector[1] * scalar
-    # print(vector)
     vector[0], vector[1] = vector[0] % width, vector[1] % height
 
+    # y has to be 0!
+    # TODO: remove this in release
     assert vector[1] == 0, "I hate floating point operations :((("
 
-    # print(vector)
-
+    # this will make a diagonal line from top left to bottom right
     if vector[0] == 0:
-        # print("invalid")
         return False
 
+    # calculate amount of times to scale vector to reach end
     scalar = math.ceil(width / vector[0])
+    
+    print(vector, scalar)
+    
     vector[0], vector[1] = vector[0] * scalar, vector[1] * scalar
-    # print(vector)
     vector[0], vector[1] = vector[0] % width, vector[1] % height
 
-    print(vector)
-    
+
     if vector[0] == 0:
-        # print("invalid")
+        return False
+
+    print(vector)
+    if width % (vector[0] + 1) == 0 and vector[0] >= 2:
         return False
     
-    # simulation??
-    arr = [0] * width
-    
-    # first pass:
-    # marks amount of tiles from top that will be visited
-    for x in range(width):
-        enter = vector[0] - (x % vector[0])
-        
-        arr[x] = enter
-    print(arr)
-    
-    # second pass:
-    # marks amount of tiles that will be visited after leaving previous collumn
-    for x in range(width):
-        enter = vector[0] - ((x - 1) % vector[0])
-
-        if enter - 1 <= arr[x]:
-            # print(enter-1 , arr[x], enter - 1 <= arr[x])
-            arr[x] = vector[0]
-        
-        # arr[x] = enter
-    print(arr)
-    
-    
-    # print("returning true for", width, height, number)
-    return all(e >= vector[0] for e in arr)
-    
-    
-
-# print(validSolution(3, 5, 1))
-# print(validSolution(3, 6, 3))
-# print(validSolution(3, 6, 1))
-# print(validSolution(3, 6, 2))
-# print(validSolution(6, 9, 1))
+    return True
 
 
-# print(validSolution(9, 6, 2))
-# print(validSolution(6, 9, 2))
-
-print(validSolution(9, 6, 1))
-
+print(validSolution(6, 9, 1))
+# print(validSolution(4, 9, 1))

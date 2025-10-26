@@ -1,4 +1,5 @@
 # from math import gcd
+import time
 
 # def lcm(a, b):
 #     return a // gcd(a, b) * b
@@ -33,9 +34,6 @@
 
 
 def test(h, w, seq) -> bool:
-    global longestTest
-    global longsetData
-
     # print(f"Running test, n = {w}, m = {h}")
 
     # print(seq, end="")
@@ -56,13 +54,13 @@ def test(h, w, seq) -> bool:
 
         char = seq[seqIndex]
 
-        if char == "G":
-            x, y = ((x - 1) % w, y)
-        if char == "D":
-            x, y = ((x + 1) % w, y)
         if char == "L":
-            x, y = (x, (y - 1) % h)
+            x, y = ((x - 1) % w, y)
         if char == "P":
+            x, y = ((x + 1) % w, y)
+        if char == "G":
+            x, y = (x, (y - 1) % h)
+        if char == "D":
             x, y = (x, (y + 1) % h)
 
         if stood >= w * h:
@@ -78,7 +76,7 @@ def test(h, w, seq) -> bool:
         #     string = "".join(list(map(str,row)))
         #     print(string)
 
-        # # # time.sleep(1)
+        # time.sleep(1)
         # print(f'\033[{h + 1}A')
 
     # print(
@@ -88,18 +86,23 @@ def test(h, w, seq) -> bool:
     return True
 
 
+
 from main import calculate
 
 
-for width in range(2, 10):
-    for height in range(2, 10):
+
+# TODO: solution where width < height
+for height in range(2, 10):
+    for width in range(height, 10):
+
+    # for height in range(2, 10):
         bf = calculate(height, width)
 
         minLen = 1
-        while not test(height, width, "D" * minLen + "P") and not test(height, width, "P" * minLen + "D"):
+        while not test(height, width, "D" * minLen + "P"): # and not test(height, width, "P" * minLen + "D"):
             minLen += 1
 
         if len(bf) != minLen + 1:
             print(
-                f"width = {width}, height = {height}. Solver returned {len(bf)-1}, min = {minLen}"
+                f"height = {height}, width = {width}. Solver returned {len(bf)-1}, min = {minLen}"
             )

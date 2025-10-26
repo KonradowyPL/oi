@@ -21,13 +21,18 @@ def lcm(a, b):
 
 
 # brute forces the validSolutionFunction on all possible parameters
-def bruteForce(a: int, b: int) -> str:
+def bruteForce(a: int, b: int) -> str: 
     for d in range(1, max(a, b)):
         if validSolution(a, b, d):
             return "D" * d + "P"
-        if validSolution(b, a, d):
-            return "P" * d + "D"
+        # if validSolution(b, a, d):
+        #     return "P" * d + "D"
 
+    # print('failsafe')
+    # return "D" * (a - 1) + "P"
+    return ""
+    
+    
     if a > b:
         return "D" * (b - 1) + "P"
     return "P" * (a - 1) + "D"
