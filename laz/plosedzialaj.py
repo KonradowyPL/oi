@@ -26,28 +26,38 @@ def validSolution(width, height, number):
     # print(vector)
     vector[0], vector[1] = vector[0] % width, vector[1] % height
 
-    # print(vector)
+    print(vector)
     
     if vector[0] == 0:
         # print("invalid")
         return False
     
     # simulation??
-    arr = [False] * width
+    arr = [0] * width
     
-    for i in range(width):
-        ii = i * vector[0]
-        index = math.floor(ii)
-        # arr[index % width] = True
-        # arr[(index + 1) % width] = True
-        for state in range(math.floor(vector[0])):
-            val = (ii + state) % vector[0]
-            arr[(index + state) % width] = val
-    
+    # first pass:
+    # marks amount of tiles from top that will be visited
+    for x in range(width):
+        enter = vector[0] - (x % vector[0])
+        
+        arr[x] = enter
     print(arr)
     
+    # second pass:
+    # marks amount of tiles that will be visited after leaving previous collumn
+    for x in range(width):
+        enter = vector[0] - ((x - 1) % vector[0])
+
+        if enter - 1 <= arr[x]:
+            # print(enter-1 , arr[x], enter - 1 <= arr[x])
+            arr[x] = vector[0]
+        
+        # arr[x] = enter
+    print(arr)
+    
+    
     # print("returning true for", width, height, number)
-    return all(arr)
+    return all(e >= vector[0] for e in arr)
     
     
 
@@ -59,7 +69,7 @@ def validSolution(width, height, number):
 
 
 # print(validSolution(9, 6, 2))
-print(validSolution(6, 9, 2))
+# print(validSolution(6, 9, 2))
 
-# print(validSolution(9, 6, 1))
+print(validSolution(9, 6, 1))
 
