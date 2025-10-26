@@ -84,21 +84,20 @@ def test(h, w):
 
 # print(res)
 
+# def test2(w, h, n):
+#     grid = [[False] * w for _ in range(h)]
+#     x = y = 0
+#     while True:
+#         # move down n steps
+#         for _ in range(n):
+#             grid[y][x] = True
+#             y = (y + 1) % h
+#         # move right 1 step
+#         grid[y][x] = True
+#         x = (x + 1) % w
 
-def test2(w, h, n):
-    grid = [[False] * w for _ in range(h)]
-    x = y = 0
-    while True:
-        # move down n steps
-        for _ in range(n):
-            grid[y][x] = True
-            y = (y + 1) % h
-        # move right 1 step
-        grid[y][x] = True
-        x = (x + 1) % w
-
-        if all(all(row) for row in grid):
-            return True
+#         if all(all(row) for row in grid):
+#             return True
 
 
-test2(12, 8, 4)
+# test2(12, 8, 4)
