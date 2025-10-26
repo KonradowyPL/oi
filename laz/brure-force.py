@@ -90,10 +90,11 @@ def test(h, w, seq) -> bool:
 from main import calculate
 
 
+num = 20
 
 # TODO: solution where width < height
-for height in range(2, 20):
-    for width in range(height, 20):
+for height in range(2, num):
+    for width in range(height, num):
 
     # for height in range(2, 10):
         bf = calculate(height, width)
@@ -104,5 +105,6 @@ for height in range(2, 20):
 
         if len(bf) != minLen + 1:
             print(
-                f"height = {height}, width = {width}. Solver returned {len(bf)-1}, min = {minLen}"
+                f"height = {height}, width = {width}. Solver returned {len(bf)-1}, min = {minLen}",
+                "" if len(bf) > minLen + 1 else "LT!"
             )

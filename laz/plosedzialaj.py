@@ -1,4 +1,5 @@
 import math
+from fractions import Fraction
 
 
 # TODO: solution where width < height
@@ -6,17 +7,18 @@ def validSolution(height, width, number):
     # BANDAID FIX
     if number + 1 == height:
         return True
+    if height == width:
+        return number >= height - 1
 
     # print("called with",height, width, number)
     if width < height:
         raise RuntimeError("?")
 
     # x, y
-    vector = [1, number]
     # scale vector so y -> height
-    scalar = height / number
+    scalar = Fraction(height, number)
+    vector = [1 * scalar, number * scalar]
 
-    vector[0], vector[1] = vector[0] * scalar, vector[1] * scalar
     vector[0], vector[1] = vector[0] % width, vector[1] % height
 
     # y has to be 0!
@@ -27,35 +29,28 @@ def validSolution(height, width, number):
     if vector[0] == 0:
         return False
 
-    # calculate amount of times to scale vector to reach end
-    scalar = math.ceil(width / vector[0])
-    
-    # print(vector, scalar)
-    prev = vector[0]
-    
-    vector[0], vector[1] = vector[0] * scalar, vector[1] * scalar
-    vector[0], vector[1] = vector[0] % width, vector[1] % height
+    # calculate min step
+    p, q = vector[0].numerator, vector[0].denominator
+    g = math.gcd(p, width * q)
+    minStep = Fraction(g, q)
 
-    if vector[0] == 0:
+    if minStep == 0:
         return False
-    
-    if vector[0] <= 2:
+
+    # print(minStep, "v:", vector[0])
+    if minStep == 1:
+        return True
+
+    if minStep == 2 and number == 1:
         return True
     
-    if prev - vector[0] in [1,2]:
-        return True
-    
-    # print(vector)
-    if width % (vector[0]) == 0 and vector[0] >= 2:
+    if minStep == 2 and number == 2:
         return False
-    
+
+    if width % (minStep) == 0 and minStep >= 2:
+        return False
+
     return True
 
 
-# print(validSolution(6, 9, 1))
-# print(validSolution(4, 9, 1))
-
-# print(validSolution(3, 4, 1))
-
-
-# print(validSolution(4, 9, 1))
+# print(validSolution(4, 6, 1))
