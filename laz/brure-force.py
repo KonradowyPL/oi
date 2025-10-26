@@ -90,12 +90,13 @@ def test(h, w, seq) -> bool:
 
 from main import calculate
 
+
 for width in range(2, 10):
     for height in range(2, 10):
         bf = calculate(height, width)
 
         minLen = 1
-        while not test(height, width, "D" * minLen + "P"):
+        while not test(height, width, "D" * minLen + "P") and not test(height, width, "P" * minLen + "D"):
             minLen += 1
 
         if len(bf) != minLen + 1:

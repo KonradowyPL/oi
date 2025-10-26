@@ -1,5 +1,6 @@
 import math
 import sys
+from plosedzialaj import validSolution
 
 
 def lcm(a, b):
@@ -10,13 +11,13 @@ def lcm(a, b):
 # basing on a pattern:
 # n moves down, 1 move right
 # user will eventually stand on all tiles.
-def validSolution(width: int, height: int, n: int) -> bool:
-    if width <= 0 or height <= 0:
-        return False
-    g = math.gcd(height, n)
-    print(width, height, n, g,
-          math.gcd(width, height // g), lcm(width, height))
-    return math.gcd(width, height // g) == 1
+# def validSolution(width: int, height: int, n: int) -> bool:
+#     if width <= 0 or height <= 0:
+#         return False
+#     g = math.gcd(height, n)
+#     print(width, height, n, g,
+#           math.gcd(width, height // g), lcm(width, height))
+#     return math.gcd(width, height // g) == 1
 
 
 # brute forces the validSolutionFunction on all possible parameters
