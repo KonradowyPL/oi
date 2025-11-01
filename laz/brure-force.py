@@ -86,7 +86,6 @@ def test(h, w, seq) -> bool:
     return True
 
 
-
 from main import calculate
 
 
@@ -96,15 +95,25 @@ num = 20
 for height in range(2, num):
     for width in range(height, num):
 
-    # for height in range(2, 10):
+        # for height in range(2, 10):
         bf = calculate(height, width)
 
         minLen = 1
-        while not test(height, width, "D" * minLen + "P"): # and not test(height, width, "P" * minLen + "D"):
+        while not test(
+            height, width, "D" * minLen + "P"
+        ):  # and not test(height, width, "P" * minLen + "D"):
             minLen += 1
 
         if len(bf) != minLen + 1:
             print(
                 f"height = {height}, width = {width}. Solver returned {len(bf)-1}, min = {minLen}",
-                "" if len(bf) > minLen + 1 else "LT!"
+                (
+                    (
+                        ""
+                        if test(height, width, "D" * (len(bf) - 1) + "P")
+                        else "INVALID!"
+                    )
+                    if len(bf) > minLen + 1
+                    else "LT!"
+                ),
             )

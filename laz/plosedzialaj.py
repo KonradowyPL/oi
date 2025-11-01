@@ -25,6 +25,8 @@ def validSolution(height, width, number):
     # TODO: remove this in release
     assert vector[1] == 0, f"I hate floating point operations: {vector[1]} :((("
 
+    vector[0] *= vector[0].denominator
+
     # this will make a diagonal line from top left to bottom right
     if vector[0] == 0:
         return False
@@ -32,25 +34,51 @@ def validSolution(height, width, number):
     # calculate min step
     p, q = vector[0].numerator, vector[0].denominator
     g = math.gcd(p, width * q)
-    minStep = Fraction(g, q)
+    # interval is the minimum width on which the sequences will repeat
+    interval = Fraction(g, q)
 
-    if minStep == 0:
+    # has to be int
+    assert interval.denominator == 1
+
+    interval = int(interval)
+
+    if interval == 0:
         return False
 
-    # print(minStep, "v:", vector[0])
-    if minStep == 1:
+    # print(interval, "v:", vector[0])
+
+    if interval == 1:
         return True
 
-    if minStep == 2 and number == 1:
+    if interval == 2 and number == 1:
         return True
-    
-    if minStep == 2 and number == 2:
+
+    if interval == 2 and number == 2:
         return False
 
-    if width % (minStep) == 0 and minStep >= 2:
-        return False
+    if width % interval == 0:
+        # distance in y for 
+        v = (number * interval) % height
+        print(v, number + 1, interval, vector[0])
+        if v == number + 1:
+            return True
 
+        if v % (number + 1) == 0 and v != 0 and v <= number + 2:
+            return True
+
+        if v == (interval + 1) * 2:
+            return False
+        
+        # if v == 6 and number == 2:
+        #     print('d')
+        #     return True
+        
+        return False
     return True
 
 
-# print(validSolution(4, 6, 1))
+# print(validSolution(5, 10, 3))
+# print(validSolution(8, 12, 1))
+print(validSolution(9, 12, 2))
+# print(validSolution(3, 6, 1))
+# print(validSolution(12, 15, 2))
