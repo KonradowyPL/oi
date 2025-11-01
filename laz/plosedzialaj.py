@@ -40,45 +40,54 @@ def validSolution(height, width, number):
     # has to be int
     assert interval.denominator == 1
 
-    interval = int(interval)
+    minWidth = int(interval)
 
-    if interval == 0:
+    if minWidth == 0:
         return False
 
-    # print(interval, "v:", vector[0])
-
-    if interval == 1:
+    if minWidth == 1:
         return True
 
-    if interval == 2 and number == 1:
+    if minWidth == 2 and number == 1:
         return True
 
-    if interval == 2 and number == 2:
+    if minWidth == 2 and number == 2:
         return False
 
-    if width % interval == 0:
-        # distance in y for 
-        v = (number * interval) % height
-        print(v, number + 1, interval, vector[0])
+    if width % minWidth == 0:
+        v = (number * minWidth) % height
+
+        if v == 0:
+            return False
+
+        minHeight = height - (height // v) * v
+        # print(v, number + 1, minWidth, minHeight,)
+
+        # if minHeight == 0:
+        #     return False
+
+        if (minHeight != height or minWidth != width) and minHeight != 0 and minHeight >= minWidth:
+            return validSolution(minHeight, minWidth, number)
+
         if v == number + 1:
             return True
 
         if v % (number + 1) == 0 and v != 0 and v <= number + 2:
             return True
 
-        if v == (interval + 1) * 2:
+        if v == (minWidth + 1) * 2:
             return False
-        
+
         # if v == 6 and number == 2:
         #     print('d')
         #     return True
-        
+
         return False
     return True
 
 
 # print(validSolution(5, 10, 3))
-# print(validSolution(8, 12, 1))
-print(validSolution(9, 12, 2))
+# print(validSolution(8, 12, 3))
+# print(validSolution(9, 12, 2))
 # print(validSolution(3, 6, 1))
 # print(validSolution(12, 15, 2))

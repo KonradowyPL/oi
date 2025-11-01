@@ -91,10 +91,11 @@ from main import calculate
 
 num = 20
 
+
 # TODO: solution where width < height
 for height in range(2, num):
     for width in range(height, num):
-
+        # print(f"height = {height}, width = {width}")
         # for height in range(2, 10):
         bf = calculate(height, width)
 
