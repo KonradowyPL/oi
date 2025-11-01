@@ -89,12 +89,16 @@ def test(h, w, seq) -> bool:
 from main import calculate
 
 
-num = 20
-
+num = 10
 
 # TODO: solution where width < height
+
 for height in range(2, num):
-    for width in range(height, num):
+    for width in range(2, num):
+
+
+# for height in range(2, num):
+#     for width in range(height, num):
         # print(f"height = {height}, width = {width}")
         # for height in range(2, 10):
         bf = calculate(height, width)
