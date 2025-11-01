@@ -92,28 +92,21 @@ import random
 
 num = 100
 
-# TODO: solution where width < height
 
 # for height in range(2, num):
 #     for width in range(2, num):
 
-while True:
-        height = random.randint(2, 1000)
-        width = random.randint(2, 1000)
+# while True:
+#         height = random.randint(2, 1000)
+#         width = random.randint(2, 1000)
 
 
-
-# for height in range(2, num):
-#     for width in range(height, num):
+for height in range(2, num):
+    for width in range(height, num):
         # print(f"height = {height}, width = {width}")
-        # for height in range(2, 10):
-
-        print('testing', height, width, '...')
 
         bf = calculate(height, width)
 
-        print('got solution')
-        
         minLen = 1
         while not test(
             height, width, "D" * minLen + "P"
@@ -132,5 +125,5 @@ while True:
                     if len(bf) > minLen + 1
                     else "LT!"
                 ),
-                file=sys.stderr
+                file=sys.stderr,
             )
