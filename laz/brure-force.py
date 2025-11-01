@@ -87,22 +87,33 @@ def test(h, w, seq) -> bool:
 
 
 from main import calculate
+import sys
+import random
 
-
-num = 10
+num = 100
 
 # TODO: solution where width < height
 
-for height in range(2, num):
-    for width in range(2, num):
+# for height in range(2, num):
+#     for width in range(2, num):
+
+while True:
+        height = random.randint(2, 1000)
+        width = random.randint(2, 1000)
+
 
 
 # for height in range(2, num):
 #     for width in range(height, num):
         # print(f"height = {height}, width = {width}")
         # for height in range(2, 10):
+
+        print('testing', height, width, '...')
+
         bf = calculate(height, width)
 
+        print('got solution')
+        
         minLen = 1
         while not test(
             height, width, "D" * minLen + "P"
@@ -114,11 +125,12 @@ for height in range(2, num):
                 f"height = {height}, width = {width}. Solver returned {len(bf)-1}, min = {minLen}",
                 (
                     (
-                        ""
+                        "(valid)"
                         if test(height, width, "D" * (len(bf) - 1) + "P")
                         else "INVALID!"
                     )
                     if len(bf) > minLen + 1
                     else "LT!"
                 ),
+                file=sys.stderr
             )

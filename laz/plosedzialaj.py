@@ -2,7 +2,7 @@ import math
 
 
 # TODO: solution where width < height
-def validSolution(height, width, number):
+def validSolution(height, width, number):   
     # BANDAID FIX
     if number + 1 == height:
         return True
@@ -20,6 +20,8 @@ def validSolution(height, width, number):
     x = height % (number * width)
     vec = x // math.gcd(x, number)
     minWidth = math.gcd(vec, width)
+    
+    # print(f"minWidth={minWidth}")
 
     if minWidth == 0:
         return False
@@ -35,18 +37,26 @@ def validSolution(height, width, number):
 
     if width % minWidth == 0:
         v = (number * minWidth) % height
-
+        v = math.gcd(v, height)
+    
         if v == 0:
             return False
 
+    
         minHeight = height - (height // v) * v
+        
+        # print(f"v={v}, minHeight={minHeight}")
+        
         if (
             (minHeight != height or minWidth != width)
             and minHeight != 0
-            and minHeight >= minWidth
+            # and minHeight >= minWidth
         ):
             # Recrusive! Scarry!
             return validSolution(minHeight, minWidth, number)
+
+        if v < number:
+            return True
 
         if v == number + 1:
             return True
@@ -68,4 +78,9 @@ def validSolution(height, width, number):
 # print(validSolution(12, 15, 2))
 
 
-print(validSolution(45, 54, 8))
+# print(validSolution(45, 54, 8))
+
+
+# print(validSolution(45, 9, 8))
+
+print(validSolution(18, 3, 5))

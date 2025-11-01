@@ -43,6 +43,8 @@ def calculate(a, b) -> str:
         return "DP"
     
     bf = bruteForce(a, b)
+    return bf
+    
     if len(bf) >= min(a,b):
         if a > b:
             return "D" * (b - 1) + "P"
