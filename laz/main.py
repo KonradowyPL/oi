@@ -1,55 +1,72 @@
 import math
 import sys
-from plosedzialaj import validSolution
-
-
-def lcm(a, b):
-    return a // math.gcd(a, b) * b
 
 
 # function that calcylates if
 # basing on a pattern:
 # n moves down, 1 move right
 # user will eventually stand on all tiles.
-# def validSolution(width: int, height: int, n: int) -> bool:
-#     if width <= 0 or height <= 0:
-#         return False
-#     g = math.gcd(height, n)
-#     print(width, height, n, g,
-#           math.gcd(width, height // g), lcm(width, height))
-#     return math.gcd(width, height // g) == 1
+def validSolution(height, width, number):
+    # Main formula
+    # minWidth is the minimum grid width on
+    # which solution will repeat and will allways give the same result
+    x = height % (number * width)
+    vec = x // math.gcd(x, number)
+    minWidth = math.gcd(vec, width)
+
+    if minWidth == 0:
+        return False
+
+    if minWidth == 1:
+        return True
+
+    if minWidth == 2:
+        return number == 1
+
+    if width % minWidth != 0:
+        return True
+
+    # calculate where will point be after doing first loop
+    v = (number * minWidth) % height
+    v = math.gcd(v, height)
+
+    if v == 0:
+        return False
+
+    if v <= number + 1:
+        return True
+
+    # min height on which solution will allways give the same result
+    minHeight = height - (height // v) * v
+
+    if (minHeight != height or minWidth != width) and minHeight != 0:
+        # Recrusive, Scarry!
+        return validSolution(minHeight, minWidth, number)
+
+    return False
 
 
 # brute forces the validSolutionFunction on all possible parameters
-def bruteForce(a: int, b: int) -> str: 
-    for d in range(1, max(a, b)):
-        if validSolution(a, b, d):
-            return "D" * d + "P"
-        # if validSolution(b, a, d):
-        #     return "P" * d + "D"
-
-    # print('failsafe')
-    # return "D" * (a - 1) + "P"
-    return ""
-    
-    
-    if a > b:
-        return "D" * (b - 1) + "P"
-    return "P" * (a - 1) + "D"
-
-
-def calculate(a, b) -> str:
-    if a == 2 or b == 2:
+def calculate(n, m) -> str:
+    if n == 2 or m == 2:
         return "DP"
-    
-    bf = bruteForce(a, b)
-    return bf
-    
-    if len(bf) >= min(a,b):
-        if a > b:
-            return "D" * (b - 1) + "P"
-        return "P" * (a - 1) + "D"
-    return bf
+    elif n == 1:
+        return "P"
+    elif m == 1:
+        return "D"
+    elif n == m:
+        return "D" * (n - 1) + "P"
+
+    for d in range(1, min(n, m)):
+        if validSolution(n, m, d):
+            return "D" * d + "P"
+        if validSolution(m, n, d):
+            return "P" * d + "D"
+
+    if n < m:
+        return "D" * (n - 1) + "P"
+    return "P" * (m - 1) + "D"
+
 
 if __name__ == "__main__":
     stdin = sys.stdin.read()

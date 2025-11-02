@@ -38,26 +38,8 @@ def validSolution(height, width, number):
     # min height on which solution will allways give the same result
     minHeight = height - (height // v) * v
 
-    if minHeight == 0:
-        return False
-
-    if minHeight != height or minWidth != width:
+    if (minHeight != height or minWidth != width) and minHeight != 0:
         # Recrusive, Scarry!
         return validSolution(minHeight, minWidth, number)
 
     return False
-
-
-# print(validSolution(5, 10, 3))
-# print(validSolution(8, 12, 3))
-# print(validSolution(9, 12, 2))
-# print(validSolution(3, 6, 1))
-# print(validSolution(12, 15, 2))
-
-
-# print(validSolution(45, 54, 8))
-
-
-# print(validSolution(45, 9, 8))
-
-print(validSolution(18, 3, 5))

@@ -1,30 +1,32 @@
 import time
 import random
-from main import bruteForce
+from main import calculate
 
 longestTest = 0
 longsetData = (0, 0)
 
 
-def test(h, w):
+def test(height, width):
     global longestTest
     global longsetData
 
-    print(f"Running test, n = {w}, m = {h}")
+    print(f"Running test, n = {height}, m = {width}")
 
     start = time.time()
-    seq = bruteForce(h, w)
+    seq = calculate(height, width)
     end = time.time()
     print(seq, end="")
 
     if end - start > longestTest:
         longestTest = end - start
-        longsetData = (h, w)
-
+        longsetData = (height, width)
+        
+    return
+    
     seqIndex = 0
     x = y = 0
     stood = 0
-    grid = [[0] * w for _ in range(h)]
+    grid = [[0] * width for _ in range(height)]
 
     while True:
         if grid[y][x] == 0:
@@ -32,21 +34,22 @@ def test(h, w):
 
         grid[y][x] += 1
 
-        if grid[y][x] > 5:
+        if grid[y][x] > 10:
+            print()
             raise RuntimeError
 
         char = seq[seqIndex]
 
-        if char == "G":
-            x, y = ((x - 1) % w, y)
-        if char == "D":
-            x, y = ((x + 1) % w, y)
         if char == "L":
-            x, y = (x, (y - 1) % h)
+            x, y = ((x - 1) % width, y)
         if char == "P":
-            x, y = (x, (y + 1) % h)
+            x, y = ((x + 1) % width, y)
+        if char == "G":
+            x, y = (x, (y - 1) % height)
+        if char == "D":
+            x, y = (x, (y + 1) % height)
 
-        if stood >= w * h:
+        if stood >= width * height:
             break
 
         # print(x, y, seqIndex)
@@ -59,21 +62,29 @@ def test(h, w):
         #     string = "".join(list(map(str,row)))
         #     print(string)
 
-        # # # time.sleep(1)
+        # time.sleep(0.1)
         # print(f'\033[{h + 1}A')
 
     print(
-        f"\033[1A\rtest n = {w}, m = {h} succesfull with len {len(seq)}, after {round(end-start,3)}s\n"
+        f"\033[1A\rtest n = {height}, m = {width} succesfull with len {len(seq)}, after {round(end-start,3)}s\n"
     )
 
 
-# try:
-#     while True:
-#         n = random.randint(1, 100)
-#         m = random.randint(1, 100)
-#         test(n, m)
-# except KeyboardInterrupt:
-#     print(longestTest, longsetData)
+# print(test(48, 3))
+# exit()
+
+# 0.7842061519622803 (931109, 931109)
+# 1.1591627597808838 (913272, 913272)
+
+try:
+    while True:
+        n =  random.randint(900000, 1000000)
+        m =  random.randint(900000, 1000000)
+        # n =  random.randint(2, 100)
+        # m =  random.randint(2, 100)
+        test(n, m)
+except KeyboardInterrupt:
+    print(longestTest, longsetData)
 
 # test(70, 14)
 
@@ -101,3 +112,6 @@ def test(h, w):
 
 
 # test2(12, 8, 4)
+
+# test n = 48, m = 64 succesfull with len 16, after 0.0s
+# DDDDDDDDDDDDDDDP
