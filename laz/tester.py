@@ -20,9 +20,7 @@ def test(height, width):
     if end - start > longestTest:
         longestTest = end - start
         longsetData = (height, width)
-        
-    return
-    
+            
     seqIndex = 0
     x = y = 0
     stood = 0
@@ -78,10 +76,10 @@ def test(height, width):
 
 try:
     while True:
-        n =  random.randint(900000, 1000000)
-        m =  random.randint(900000, 1000000)
-        # n =  random.randint(2, 100)
-        # m =  random.randint(2, 100)
+        # n =  random.randint(900000, 1000000)
+        # m =  random.randint(900000, 1000000)
+        n =  random.randint(2, 1000)
+        m =  random.randint(2, 1000)
         test(n, m)
 except KeyboardInterrupt:
     print(longestTest, longsetData)
