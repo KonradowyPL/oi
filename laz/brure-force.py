@@ -90,7 +90,7 @@ from main import calculate
 import sys
 import random
 
-num = 100
+num = 500
 
 
 # for height in range(2, num):
