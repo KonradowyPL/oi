@@ -1,3 +1,4 @@
+import fractions
 import math
 import sys
 from fractions import Fraction
@@ -64,10 +65,16 @@ def calculate(n, m) -> str:
     elif n < m and m % n == 0:
         return "D" * (n - 1) + "P"
 
-    # ratio = Fraction(n, m)
+    ratio = Fraction(n, m)
 
-    # if ratio == Fraction(3, 2):
-    #     return "D" * (m // 2 - 1) + "P"
+    if ratio == Fraction(3, 2) and n > 3 and validSolution(n, m, n // 3 - 1):
+        return "D" * (n // 3 - 1) + "P"
+    elif ratio == Fraction(3, 2) and n > 3 and validSolution(m, n, n // 3 - 1):
+        return "P" * (n // 3 - 1) + "D"
+    elif ratio == Fraction(4, 3) and n > 4 and validSolution(m, n, n // 4 - 1):
+        return "P" * (n // 4 - 1) + "D"
+    elif ratio == Fraction(4, 3) and n > 4 and validSolution(n, m, n // 4 - 1):
+        return "D" * (n // 4 - 1) + "P"
 
     for d in range(1, min(n, m)):
         if validSolution(n, m, d):
@@ -79,6 +86,9 @@ def calculate(n, m) -> str:
         return "D" * (n - 1) + "P"
     return "P" * (m - 1) + "D"
 
+
+# print(Fraction(999999, 571428))
+# exit()
 
 if __name__ == "__main__":
     stdin = sys.stdin.read()

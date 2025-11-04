@@ -80,7 +80,7 @@ def test(height, width):
 try:
     # while True:
     for m in range(1000000):
-        n = 1000000 - 4
+        n = 1000000 - 1
         print(m, end = "\r")
         # m = random.randint(900000, 1000000)
         # m = random.randint(900000, 1000000)
