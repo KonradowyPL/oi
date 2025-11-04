@@ -1,5 +1,6 @@
 import math
 import sys
+from fractions import Fraction
 
 
 # function that calcylates if
@@ -48,6 +49,8 @@ def validSolution(height, width, number):
 
 # brute forces the validSolutionFunction on all possible parameters
 def calculate(n, m) -> str:
+    if n == 0 or m == 0:
+        return ""  # wtf
     if n == 2 or m == 2:
         return "DP"
     elif n == 1:
@@ -56,6 +59,15 @@ def calculate(n, m) -> str:
         return "D"
     elif n == m:
         return "D" * (n - 1) + "P"
+    elif n > m and n % m == 0:
+        return "P" * (m - 1) + "D"
+    elif n < m and m % n == 0:
+        return "D" * (n - 1) + "P"
+
+    # ratio = Fraction(n, m)
+
+    # if ratio == Fraction(3, 2):
+    #     return "D" * (m // 2 - 1) + "P"
 
     for d in range(1, min(n, m)):
         if validSolution(n, m, d):

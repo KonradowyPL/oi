@@ -1,43 +1,13 @@
-# from math import gcd
 import time
-
-# def lcm(a, b):
-#     return a // gcd(a, b) * b
-
-# # def visitsAllTiles(width: int, height: int, n: int) -> bool:
-# #     if width <= 0 or height <= 0:
-# #         return False
-
-# #     period = lcm(width * (n + 1), height)
-# #     seen = [[False] * height for _ in range(width)]
-
-# #     for t in range(period):
-# #         x = (t // (n + 1)) % width
-# #         y = t % height
-# #         seen[x][y] = True
-
-# #     return all(all(col) for col in seen)
-
-# def visitsAllTiles(width: int, height: int, n: int) -> bool:
-#     if width <= 0 or height <= 0:
-#         return False
-#     g = gcd(height, n)
-#     return gcd(width, height // g) == 1
+from main import calculate
+import sys
+import random
 
 
-# # n = 64 # h, height, y
-# # m = 958 # w, width, x
-# n = 8
-# m = 8
-# # print(minSequence(n, m))
-# print(visitsAllTiles(8, 4, 4))
-
+longestTest = 0
+longsetData = (0, 0)
 
 def test(h, w, seq) -> bool:
-    # print(f"Running test, n = {w}, m = {h}")
-
-    # print(seq, end="")
-
     seqIndex = 0
     x = y = 0
     stood = 0
@@ -49,7 +19,7 @@ def test(h, w, seq) -> bool:
 
         grid[y][x] += 1
 
-        if grid[y][x] > 5:
+        if grid[y][x] > 2:
             return False
 
         char = seq[seqIndex]
@@ -86,32 +56,48 @@ def test(h, w, seq) -> bool:
     return True
 
 
-from main import calculate
-import sys
-import random
 
-num = 500
+
+num = 50
 
 
 # for height in range(2, num):
 #     for width in range(2, num):
 
+# i = 0
+
 # while True:
 #         height = random.randint(2, 1000)
 #         width = random.randint(2, 1000)
-
+        
+#         if height == width:
+#             continue
+        
+#         i += 1
+#         print(f"test {i}: {height}x{width}. maxtime: {round(longestTest, 5)} for {longsetData}          ", end="\r")
+        
 
 for height in range(2, num):
-    for width in range(height, num):
+    # print(height, "            ", end = "\r",)
+        # width = height * 2 + 3
+    for width in range(2, num):
         # print(f"height = {height}, width = {width}")
-
+        
+        start = time.time()
         bf = calculate(height, width)
+        end = time.time()
+
+        if end - start > longestTest:
+            longestTest = end - start
+            longsetData = (height, width)
 
         minLen = 1
         while not test(height, width, "D" * minLen + "P") and not test(
             height, width, "P" * minLen + "D"
         ):
             minLen += 1
+            
+        assert test(height, width, bf), f"height={height}, width={width}, got={bf}"
 
         if len(bf) != minLen + 1:
             print(
@@ -127,3 +113,6 @@ for height in range(2, num):
                 ),
                 file=sys.stderr,
             )
+
+
+print(f"longest: {longestTest}, with size: {longsetData}")
