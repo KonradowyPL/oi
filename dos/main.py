@@ -4,14 +4,6 @@ import numpy as np
 import time
 from array import array
 
-DIRECTIONS = [
-    [-1, 0],  # left
-    [0, -1],  # down
-    [1, 0],  # right
-    [0, 1],  # up
-]
-
-
 __timer_enabled = True
 __timer = time.time()
 __times = {}
@@ -37,7 +29,7 @@ def main():
     size, days = int(a[0]), int(a[1])
 
     # array to save 3 nanoseconds
-    grid = array("i", [0]) * (size * size)
+    grid = array("l", [0]) * (size * size)
 
     forts = set()
 
@@ -49,29 +41,60 @@ def main():
             if char == "F":
                 forts.add(y * size + x)
 
-    queue = deque([(0, 0)])
+    timer("grid")
 
+    queue = deque([(0, 0)])
     # floodfill algorithm on the board
     while queue:
         x, y = queue.popleft()
         distance = grid[y * size + x] + 1
 
-        for dx, dy in DIRECTIONS:
-            nx, ny = x + dx, y + dy
-            index = ny * size + nx
-            if 0 <= nx < size and 0 <= ny < size and grid[index] == 0:
-                grid[index] = distance
-                queue.append((nx, ny))
+        # flattened out list is 20ms faster than loop for 1000x1000 grid :)
 
+        # RIGHT
+        nx, ny = x + 1, y
+        index = ny * size + nx
+        if 0 <= nx < size and 0 <= ny < size and grid[index] == 0:
+            grid[index] = distance
+            queue.append((nx, ny))
+
+        # LEFT
+        nx, ny = x - 1, y
+        index = ny * size + nx
+        if 0 <= nx < size and 0 <= ny < size and grid[index] == 0:
+            grid[index] = distance
+            queue.append((nx, ny))
+
+        # DOWN
+        nx, ny = x, y + 1
+        index = ny * size + nx
+        if 0 <= nx < size and 0 <= ny < size and grid[index] == 0:
+            grid[index] = distance
+            queue.append((nx, ny))
+
+        # UP
+        nx, ny = x, y - 1
+        index = ny * size + nx
+        if 0 <= nx < size and 0 <= ny < size and grid[index] == 0:
+            grid[index] = distance
+            queue.append((nx, ny))
+    
     grid[0] = 0
+
+    timer("floodfill")
+
     maxPossibleDistance = max(grid)
 
+    timer("floodfill.max")
+
     # parse forts that will be built in the future
-    futureForts = array("i", [0]) * days
+    futureForts = array("l", [0]) * days
     for index, row in enumerate(data[size + 1 : -1]):
-        a = row.split(" ")
+        a = row.split()
         y, x = int(a[0]) - 1, int(a[1]) - 1
         futureForts[index] = y * size + x
+
+    timer("future-forts")
 
     # maps distance to start =>> number of forts that far
     distances = Counter(grid[fort] for fort in forts)
@@ -188,8 +211,9 @@ def main():
                 maxVal = newMaxVal
 
             continue
+        
 
-    print(max(diffs.max(), 0))
+    print(max(maxVal, 0))
 
 
 if __name__ == "__main__":
@@ -197,6 +221,7 @@ if __name__ == "__main__":
 
 
 if __timer_enabled:
+    timer('finish')
     # cool visualiastion
     s = {k: v for k, v in sorted(__times.items(), key=lambda item: -item[1])}
     maxLen = max(map(len, __times.keys()))
