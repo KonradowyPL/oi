@@ -45,7 +45,6 @@ def main():
             if char == "#":
                 grid[x * size + y] = -1
             if char == "F":
-                # forts.add((x, y))
                 forts.add(x * size + y)
 
     timer("grid")
@@ -63,6 +62,7 @@ def main():
             if 0 <= nx < size and 0 <= ny < size and grid[nx * size + ny] == 0:
                 grid[nx * size + ny] = distance
                 queue.append((nx, ny))
+
                 if distance > maxPossibleDistance:
                     maxPossibleDistance = distance
 
@@ -114,12 +114,15 @@ def main():
             distances[dist] -= 1
 
             # deleting it from lists
-            if not distances[dist]:
+            if distances[dist] == 0:
                 del distances[dist]
                 diffs[dist] = 0
+            timer("remove-fort")
 
             # make all forts behind it 1 closer
-            diffs[0 : dist + 1] -= 1
+            diffs[: dist + 1] -= 1
+
+            timer("math")
 
             # if index was affected
             if maxIndex == dist:
@@ -158,7 +161,6 @@ def main():
             diffs[dist] = last + 1
             diffs[0:dist] += 1
 
-
             # calculate new maximum value
             if maxIndex < dist + 1:
                 # previous max was inside modifed array
@@ -182,12 +184,13 @@ def main():
             timer("max@first")
             continue
 
+        timer("null")
         # add fort to forts of the same distance
         distances[dist] += 1
 
         # move all forts behind it one tile further
         diffs[0 : dist + 1] += 1
-
+        timer("math")
         # calculate new maximum value
         if maxIndex < dist + 1:
             # was inside modified zone
@@ -205,6 +208,9 @@ def main():
                 maxVal = newMaxVal
 
             timer("max@add")
+            continue
+
+        timer("loop end")
 
     print(max(diffs.max(), 0))
 
