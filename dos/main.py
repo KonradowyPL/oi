@@ -45,7 +45,8 @@ def main():
             if char == "#":
                 grid[x * size + y] = -1
             if char == "F":
-                forts.add((x, y))
+                # forts.add((x, y))
+                forts.add(x * size + y)
 
     timer("grid")
 
@@ -70,17 +71,17 @@ def main():
     timer("floodfill")
 
     # parse forts that will be built in the future
-    futureForts = [0] * (days + 1)
+    futureForts = [0] * days
     for index, row in enumerate(data[size + 1 : -1]):
         a = row.split(" ")
         y, x = int(a[0]) - 1, int(a[1]) - 1
-        futureForts[index] = grid[x * size + y]
-    futureForts[days] = 0
+        futureForts[index] = x * size + y
 
     timer("future-forts")
 
     # maps distance to start =>> number of forts that far
-    distances = dict(Counter(grid[fort[0] * size + fort[1]] for fort in forts))
+    # distances = dict(Counter(grid[fort[0] * size + fort[1]] for fort in forts))
+    distances = dict(Counter(grid[fort] for fort in forts))
 
     # maps distance to fort =>> distance to fort + order in which fort gets selected
     diffs = np.zeros(maxPossibleDistance + 1, dtype=np.int32)
@@ -93,16 +94,19 @@ def main():
 
         diffs[key] = result
 
+    maxIndex = diffs.argmax()
+    maxVal = diffs[maxIndex]
+
     timer("prepare")
 
     # main loop
-    for day in range(days + 1):
+    for day in range(days):
         timer("loop.start")
-        print(max(diffs.max(), 0))
+        print(maxVal)
         timer("finding max")
         # next fort
         fort = futureForts[day]
-        dist = fort
+        dist = grid[fort]
 
         if fort in forts:
             # removing fort
@@ -115,7 +119,18 @@ def main():
                 diffs[dist] = 0
 
             # make all forts behind it 1 closer
-            diffs[: dist + 1] -= 1
+            diffs[0 : dist + 1] -= 1
+            maxIndex = np.argmax(diffs)
+            maxVal = max(diffs[maxIndex], 0)
+
+            # if index was affected
+            # if maxIndex <= dist + 1 and dist <= maxPossibleDistance:
+            #     # we only need to search for new max between dist + 1 and end
+            #     newMaxIndex = np.argmax(diffs)
+            #     newMaxVal = max(diffs[newMaxIndex], 0)
+            #     # TODO
+            #     maxVal = newMaxVal
+            #     maxIndex = newMaxIndex
             continue
 
         # adding fort
@@ -124,6 +139,7 @@ def main():
             # fist fort of that distance
             distances[dist] = 1
             diffs[dist] = 0
+            maxIndex = maxPossibleDistance + 100
 
             last = dist - 1
             timer("null")
@@ -137,10 +153,26 @@ def main():
             # add fort to forts of the same distance
             distances[dist] += 1
 
+
         # move all forts behind it one tile further
-        diffs[: dist + 1] += 1
+        diffs[0 : dist + 1] += 1
+        
+        # maxIndex = np.argmax(diffs)
+        # maxVal = max(diffs[maxIndex], 0)
+        
+        # # if the old max was in the affected region, recompute
+        if maxIndex < dist + 1:
+            maxVal = diffs[maxIndex]
+            
+        else:
+            # old max still valid, just update its value
+            maxIndex = np.argmax(diffs)
+            maxVal = diffs[maxIndex]
+            # maxVal = diffs[maxIndex]
 
         timer("loop.end")
+
+    print(max(diffs.max(), 0))
 
 
 if __name__ == "__main__":
@@ -153,3 +185,7 @@ if __timer_enabled:
     maxLen = max(map(len, __times.keys()))
     for i in s:
         print(f"{i} {' '* (maxLen - len(i))} {__times[i]}", file=sys.stderr)
+
+
+# 1.6 -> 5.1
+# 1.8 -> 2!!!!
