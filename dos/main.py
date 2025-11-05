@@ -120,17 +120,24 @@ def main():
 
             # make all forts behind it 1 closer
             diffs[0 : dist + 1] -= 1
-            maxIndex = np.argmax(diffs)
-            maxVal = max(diffs[maxIndex], 0)
 
             # if index was affected
-            # if maxIndex <= dist + 1 and dist <= maxPossibleDistance:
-            #     # we only need to search for new max between dist + 1 and end
-            #     newMaxIndex = np.argmax(diffs)
-            #     newMaxVal = max(diffs[newMaxIndex], 0)
-            #     # TODO
-            #     maxVal = newMaxVal
-            #     maxIndex = newMaxIndex
+            if maxIndex == dist:
+                maxIndex = np.argmax(diffs)
+                maxVal = max(diffs[maxIndex], 0)
+                timer("max@remove.full")
+
+            elif maxIndex < dist + 1:
+                newMaxIndex = np.argmax(diffs[dist : dist + 64]) + dist
+                newMaxVal = diffs[newMaxIndex]
+                if newMaxVal > maxVal - 1:
+                    maxIndex = newMaxIndex
+                    maxVal = newMaxVal
+                else:
+                    maxVal -= 1
+
+                timer("max@remove.partial")
+
             continue
 
         # adding fort
@@ -171,24 +178,31 @@ def main():
                     maxIndex = newMaxIndex
                     maxVal = newMaxVal
 
-            timer("sorting-loop")
+            timer("max@first")
+
+        # add fort to forts of the same distance
+        distances[dist] += 1
+
+        # move all forts behind it one tile further
+        diffs[0 : dist + 1] += 1
+
+        # calculate new maximum value
+        if maxIndex < dist + 1:
+            # was inside modified zone
+            maxVal = diffs[maxIndex]
 
         else:
-            # add fort to forts of the same distance
-            distances[dist] += 1
+            # was outside modified zone
 
-            # move all forts behind it one tile further
-            diffs[0 : dist + 1] += 1
+            newMaxIndex = np.argmax(diffs[0 : dist + 1])
+            newMaxVal = diffs[newMaxIndex]
 
-            # calculate new maximum value
-            if maxIndex < dist + 1:
-                maxVal = diffs[maxIndex]
+            # if is greater set as new max
+            if newMaxVal > maxVal:
+                maxIndex = newMaxIndex
+                maxVal = newMaxVal
 
-            else:
-                maxIndex = np.argmax(diffs)
-                maxVal = diffs[maxIndex]
-
-        timer("loop.end")
+            timer("max@add")
 
     print(max(diffs.max(), 0))
 
