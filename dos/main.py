@@ -128,7 +128,7 @@ def main():
                 timer("max@remove.full")
 
             elif maxIndex < dist + 1:
-                newMaxIndex = np.argmax(diffs[dist : dist + 64]) + dist
+                newMaxIndex = np.argmax(diffs[dist:]) + dist
                 newMaxVal = diffs[newMaxIndex]
                 if newMaxVal > maxVal - 1:
                     maxIndex = newMaxIndex
@@ -158,6 +158,7 @@ def main():
             diffs[dist] = last + 1
             diffs[0:dist] += 1
 
+
             # calculate new maximum value
             if maxIndex < dist + 1:
                 # previous max was inside modifed array
@@ -179,6 +180,7 @@ def main():
                     maxVal = newMaxVal
 
             timer("max@first")
+            continue
 
         # add fort to forts of the same distance
         distances[dist] += 1
@@ -220,4 +222,4 @@ if __timer_enabled:
 
 
 # 1.6 -> 5.1
-# 1.8 -> 2!!!!
+# 1.8 -> 6!!!!
