@@ -2,6 +2,7 @@ import sys
 from collections import deque, Counter
 import numpy as np
 import time
+from array import array
 
 DIRECTIONS = [
     [-1, 0],  # left
@@ -29,13 +30,14 @@ def timer(text: str):
 
 
 def main():
-    timer("begin")
     stdin = sys.stdin.read()
     data = stdin.split("\n")
 
     a = data[0].split(" ")
     size, days = int(a[0]), int(a[1])
-    grid = [0] * size * size
+
+    # array to save 3 nanoseconds
+    grid = array("i", [0]) * (size * size)
 
     forts = set()
 
@@ -43,45 +45,36 @@ def main():
     for y, row in enumerate(data[1 : size + 1]):
         for x, char in enumerate(row):
             if char == "#":
-                grid[x * size + y] = -1
+                grid[y * size + x] = -1
             if char == "F":
-                forts.add(x * size + y)
-
-    timer("grid")
+                forts.add(y * size + x)
 
     queue = deque([(0, 0)])
-    maxPossibleDistance = 0
 
     # floodfill algorithm on the board
     while queue:
         x, y = queue.popleft()
-        distance = grid[x * size + y] + 1
+        distance = grid[y * size + x] + 1
 
         for dx, dy in DIRECTIONS:
             nx, ny = x + dx, y + dy
-            if 0 <= nx < size and 0 <= ny < size and grid[nx * size + ny] == 0:
-                grid[nx * size + ny] = distance
+            index = ny * size + nx
+            if 0 <= nx < size and 0 <= ny < size and grid[index] == 0:
+                grid[index] = distance
                 queue.append((nx, ny))
 
-                if distance > maxPossibleDistance:
-                    maxPossibleDistance = distance
-
     grid[0] = 0
-
-    timer("floodfill")
+    maxPossibleDistance = max(grid)
 
     # parse forts that will be built in the future
-    futureForts = [0] * days
+    futureForts = array("i", [0]) * days
     for index, row in enumerate(data[size + 1 : -1]):
         a = row.split(" ")
         y, x = int(a[0]) - 1, int(a[1]) - 1
-        futureForts[index] = x * size + y
-
-    timer("future-forts")
+        futureForts[index] = y * size + x
 
     # maps distance to start =>> number of forts that far
-    # distances = dict(Counter(grid[fort[0] * size + fort[1]] for fort in forts))
-    distances = dict(Counter(grid[fort] for fort in forts))
+    distances = Counter(grid[fort] for fort in forts)
 
     # maps distance to fort =>> distance to fort + order in which fort gets selected
     diffs = np.zeros(maxPossibleDistance + 1, dtype=np.int32)
@@ -97,13 +90,11 @@ def main():
     maxIndex = diffs.argmax()
     maxVal = diffs[maxIndex]
 
-    timer("prepare")
+    timer("enter-loop")
 
     # main loop
     for day in range(days):
-        timer("loop.start")
         print(maxVal)
-        timer("finding max")
         # next fort
         fort = futureForts[day]
         dist = grid[fort]
@@ -117,18 +108,14 @@ def main():
             if distances[dist] == 0:
                 del distances[dist]
                 diffs[dist] = 0
-            timer("remove-fort")
 
             # make all forts behind it 1 closer
             diffs[: dist + 1] -= 1
-
-            timer("math")
 
             # if index was affected
             if maxIndex == dist:
                 maxIndex = np.argmax(diffs)
                 maxVal = max(diffs[maxIndex], 0)
-                timer("max@remove.full")
 
             elif maxIndex < dist + 1:
                 newMaxIndex = np.argmax(diffs[dist:]) + dist
@@ -139,8 +126,6 @@ def main():
                 else:
                     maxVal -= 1
 
-                timer("max@remove.partial")
-
             continue
 
         # adding fort
@@ -149,10 +134,8 @@ def main():
             # fist fort of that distance
             distances[dist] = 1
             diffs[dist] = 0
-            # maxIndex = maxPossibleDistance + 100
 
             last = dist - 1
-            timer("null")
             for key in sorted(distances.keys(), reverse=True):  # pyright:ignore
                 if key > dist:
                     last = diffs[key] - key + dist
@@ -181,16 +164,13 @@ def main():
                     maxIndex = newMaxIndex
                     maxVal = newMaxVal
 
-            timer("max@first")
             continue
 
-        timer("null")
         # add fort to forts of the same distance
         distances[dist] += 1
 
         # move all forts behind it one tile further
         diffs[0 : dist + 1] += 1
-        timer("math")
         # calculate new maximum value
         if maxIndex < dist + 1:
             # was inside modified zone
@@ -207,10 +187,7 @@ def main():
                 maxIndex = newMaxIndex
                 maxVal = newMaxVal
 
-            timer("max@add")
             continue
-
-        timer("loop end")
 
     print(max(diffs.max(), 0))
 
