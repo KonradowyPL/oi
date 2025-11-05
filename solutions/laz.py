@@ -1,5 +1,7 @@
+import fractions
 import math
 import sys
+from fractions import Fraction
 
 
 # function that calcylates if
@@ -48,6 +50,8 @@ def validSolution(height, width, number):
 
 # brute forces the validSolutionFunction on all possible parameters
 def calculate(n, m) -> str:
+    if n == 0 or m == 0:
+        return ""  # wtf
     if n == 2 or m == 2:
         return "DP"
     elif n == 1:
@@ -56,6 +60,19 @@ def calculate(n, m) -> str:
         return "D"
     elif n == m:
         return "D" * (n - 1) + "P"
+    elif n > m and n % m == 0:
+        return "P" * (m - 1) + "D"
+    elif n < m and m % n == 0:
+        return "D" * (n - 1) + "P"
+
+    ratio = Fraction(n, m)
+
+    repeatCount = n // ratio.numerator - 1
+    if repeatCount > 0:
+        if validSolution(n, m, repeatCount):
+            return "D" * repeatCount + "P"
+        elif validSolution(m, n, repeatCount):
+            return "P" * repeatCount + "D"
 
     for d in range(1, min(n, m)):
         if validSolution(n, m, d):
@@ -67,6 +84,9 @@ def calculate(n, m) -> str:
         return "D" * (n - 1) + "P"
     return "P" * (m - 1) + "D"
 
+
+# print(Fraction(999999, 571428))
+# exit()
 
 if __name__ == "__main__":
     stdin = sys.stdin.read()

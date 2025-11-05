@@ -10,18 +10,18 @@ def test(height, width):
     global longestTest
     global longsetData
 
-    # print(f"Running test, n = {height}, m = {width}")
+    print(f"Running test, n = {height}, m = {width}")
 
     start = time.time()
     seq = calculate(height, width)
     end = time.time()
-    # print(seq, end="")
+    print(seq, end="")
 
     if end - start > longestTest:
         longestTest = end - start
         longsetData = (height, width)
 
-    return
+    # return
 
     seqIndex = 0
     x = y = 0
@@ -78,15 +78,16 @@ def test(height, width):
 # 0.23367953300476074 (1000000, 750000)
 
 try:
-    # while True:
-    for m in range(1000000):
-        n = 1000000 - 1
-        print(m, end = "\r")
-        # m = random.randint(900000, 1000000)
-        # m = random.randint(900000, 1000000)
-        # n =  random.randint(2, 1000)
-        # m =  random.randint(2, 1000)
-        test(n, m)
+    while True:
+    # for m in range(1000000):
+        # print(m, round(longestTest, 5), longsetData, end="\r")
+        # for n in range(1000000):
+            # n = 1000000 - n
+            # m = random.randint(900000, 1000000)
+            # m = random.randint(900000, 1000000)
+            n =  random.randint(2, 1000)
+            m =  random.randint(2, 1000)
+            test(n, m)
 except KeyboardInterrupt:
     print("\n\n", longestTest, longsetData)
 finally:

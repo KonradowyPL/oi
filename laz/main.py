@@ -67,14 +67,12 @@ def calculate(n, m) -> str:
 
     ratio = Fraction(n, m)
 
-    if ratio == Fraction(3, 2) and n > 3 and validSolution(n, m, n // 3 - 1):
-        return "D" * (n // 3 - 1) + "P"
-    elif ratio == Fraction(3, 2) and n > 3 and validSolution(m, n, n // 3 - 1):
-        return "P" * (n // 3 - 1) + "D"
-    elif ratio == Fraction(4, 3) and n > 4 and validSolution(m, n, n // 4 - 1):
-        return "P" * (n // 4 - 1) + "D"
-    elif ratio == Fraction(4, 3) and n > 4 and validSolution(n, m, n // 4 - 1):
-        return "D" * (n // 4 - 1) + "P"
+    repeatCount = n // ratio.numerator - 1
+    if repeatCount > 0:
+        if validSolution(n, m, repeatCount):
+            return "D" * repeatCount + "P"
+        elif validSolution(m, n, repeatCount):
+            return "P" * repeatCount + "D"
 
     for d in range(1, min(n, m)):
         if validSolution(n, m, d):

@@ -131,13 +131,21 @@ def visitWebpage(name):
     lastVisit = name
 
 
+def maxLen(name) -> int:
+    l = 0
+    for ele in keywords:
+        if ele.startswith(name) and len(name) > l:
+            l = len(name)
+
+    return l
+
 # accually visiting keys:
 def visitTree(prefix, currentTree,):
     # print("called with", prefix, currentTree)
     # longest key has to be last
     # we don't care about the rest
     # longestKey = max(currentTree, key=len)
-    sortedKeys = sorted(currentTree, key=len)
+    sortedKeys = sorted(currentTree, key=lambda x: maxLen(prefix + x))
     longestKey = sortedKeys[-1]
     
     for key in sortedKeys:

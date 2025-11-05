@@ -58,7 +58,7 @@ def test(h, w, seq) -> bool:
 
 
 
-num = 50
+num = 200
 
 
 # for height in range(2, num):
