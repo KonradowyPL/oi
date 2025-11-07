@@ -21,9 +21,10 @@ for file in files:
 
     print("Running test", fileName, end="")
     sys.stdout.flush()
-    start = time.time()
 
     fileData = open(f"{dir}/in/{fileName}.in").read()
+    
+    start = time.time()
     result = subprocess.run(
         ["python", "main.py"],
         input=fileData,
@@ -31,7 +32,7 @@ for file in files:
         text=True,
     )
     end = time.time()
-    timeDiff = round(end - start, 1)
+    timeDiff = round(end - start, 2)
     print(f"\rTest {fileName} completed in {timeDiff}s")
 
     if result.returncode:
