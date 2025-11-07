@@ -51,8 +51,6 @@ def main():
         origIndex = queue.popleft()
         distance = grid[origIndex] + 1
 
-        # INDEX = y * size + x
-
         # flattened out list is 20ms faster than loop for 1000x1000 grid :)
 
         div = origIndex // size
@@ -125,7 +123,9 @@ def main():
 
     # main loop
     for day in range(days):
+        timer("loop-begin")
         print(maxVal)
+        timer("print")
         # next fort
         fort = futureForts[day]
         dist = grid[fort]
@@ -140,6 +140,8 @@ def main():
                 del distances[dist]
                 diffs[dist] = 0
 
+            timer('removing-before')
+            
             # make all forts behind it 1 closer
             diffs[: dist + 1] -= 1
 
@@ -147,6 +149,8 @@ def main():
             if maxIndex == dist:
                 maxIndex = np.argmax(diffs)
                 maxVal = max(diffs[maxIndex], 0)
+
+                timer('removing-exact')
 
             elif maxIndex < dist + 1:
                 newMaxIndex = np.argmax(diffs[dist:]) + dist
@@ -156,7 +160,10 @@ def main():
                     maxVal = newMaxVal
                 else:
                     maxVal -= 1
+                timer('removing-partial')
+                
 
+            timer("removing-fort")
             continue
 
         # adding fort
@@ -194,7 +201,7 @@ def main():
                 if newMaxVal > maxVal:
                     maxIndex = newMaxIndex
                     maxVal = newMaxVal
-
+            timer("adding-first-fort")
             continue
 
         # add fort to forts of the same distance
@@ -218,7 +225,7 @@ def main():
                 maxIndex = newMaxIndex
                 maxVal = newMaxVal
 
-            continue
+        timer("adding-next-fort")
 
     print(max(maxVal, 0))
 
