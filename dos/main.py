@@ -1,26 +1,7 @@
 import sys
 from collections import deque, Counter
 import numpy as np
-import time
 from array import array
-
-arraySegmentSize = 64
-
-__timer_enabled = True
-__timer = time.time()
-__times = {}
-
-
-def timer(text: str):
-    if not __timer_enabled:
-        return
-    global __timer
-    t = time.time()
-    # print("Hit", text, round((t - __timer) * 1000, 4), "ms")
-    if text not in __times:
-        __times[text] = 0
-    __times[text] += t - __timer
-    __timer = t
 
 
 def main():
@@ -32,8 +13,6 @@ def main():
     # array to save 3 nanoseconds
     grid = array("l", [0]) * (size * size)
 
-    timer("grid.alloc")
-
     forts = set()
 
     # mark obstructions and forts
@@ -44,8 +23,6 @@ def main():
                 grid[y * size + x] = -1
             if char == "F":
                 forts.add(y * size + x)
-
-    timer("grid")
 
     queue = deque([0])
     # floodfill algorithm on the board
@@ -88,11 +65,7 @@ def main():
 
     grid[0] = 0
 
-    timer("floodfill")
-
     maxPossibleDistance = max(grid)
-
-    timer("floodfill.max")
 
     # parse forts that will be built in the future
     futureForts = array("l", [0]) * days
@@ -101,8 +74,6 @@ def main():
         a = row.split(" ")
         y, x = int(a[0]) - 1, int(a[1]) - 1
         futureForts[index] = y * size + x
-
-    timer("future-forts")
 
     # maps distance to start =>> number of forts that far
     distances = Counter(grid[fort] for fort in forts)
@@ -121,13 +92,9 @@ def main():
     maxIndex = diffs.argmax()
     maxVal = diffs[maxIndex]
 
-    timer("enter-loop")
-
     # main loop
     for day in range(days):
-        timer("loop-begin")
         print(maxVal)
-        timer("print")
         # next fort
         fort = futureForts[day]
         dist = grid[fort]
@@ -142,25 +109,19 @@ def main():
                 del distances[dist]
                 diffs[dist] = 0
 
-            timer("removing-before")
-
             # make all forts behind it 1 closer
-            timer("null")
 
             diffs[: dist + 1] -= 1
-            timer("math")
 
             # if index was affected
             if maxIndex == dist:
                 maxIndex = np.argmax(diffs)
                 maxVal = max(diffs[maxIndex], 0)
 
-                timer("removing-exact")
-
             # TODO: this might potentially be the reason multiple tests would fail
             else:
                 maxVal -= 1
-            
+
             # elif maxIndex < dist + 1:
             #     newMaxIndex = np.argmax(diffs[dist:]) + dist
             #     newMaxVal = diffs[newMaxIndex]
@@ -173,7 +134,6 @@ def main():
             #         maxVal -= 1
             #         timer("removing-partial.fail")
 
-            timer("removing-fort")
             continue
 
         # adding fort
@@ -190,10 +150,8 @@ def main():
 
             # add new fort to diffs array
             diffs[dist] = last + 1
-            timer("null")
 
             diffs[0:dist] += 1
-            timer("math")
 
             # calculate new maximum value
             if maxIndex < dist + 1:
@@ -214,17 +172,14 @@ def main():
                 if newMaxVal > maxVal:
                     maxIndex = newMaxIndex
                     maxVal = newMaxVal
-            timer("adding-first-fort")
             continue
 
         # add fort to forts of the same distance
         distances[dist] += 1
 
         # move all forts behind it one tile further
-        timer("null")
 
         diffs[0 : dist + 1] += 1
-        timer("math")
 
         # calculate new maximum value
         if maxIndex < dist + 1:
@@ -242,8 +197,6 @@ def main():
                 maxIndex = newMaxIndex
                 maxVal = newMaxVal
 
-        timer("adding-next-fort")
-
     print(max(maxVal, 0))
 
 
@@ -251,14 +204,6 @@ if __name__ == "__main__":
     main()
 
 
-if __timer_enabled:
-    timer("finish")
-    # cool visualiastion
-    s = {k: v for k, v in sorted(__times.items(), key=lambda item: -item[1])}
-    maxLen = max(map(len, __times.keys()))
-    for i in s:
-        print(f"{i} {' '* (maxLen - len(i))} {__times[i]}", file=sys.stderr)
-
-
 # 1.6 -> 5.1
 # 1.8 -> 6!!!!
+# 1.73  ->   > 6

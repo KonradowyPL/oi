@@ -23,7 +23,7 @@ for file in files:
     sys.stdout.flush()
 
     fileData = open(f"{dir}/in/{fileName}.in").read()
-    
+
     start = time.time()
     result = subprocess.run(
         ["python", "main.py"],
@@ -56,3 +56,22 @@ for file in files:
         )
         print("\n".join(diff))
         break
+
+
+
+
+# __timer_enabled = True
+# __timer = time.time()
+# __times = {}
+
+
+# def timer(text: str):
+#     if not __timer_enabled:
+#         return
+#     global __timer
+#     t = time.time()
+#     # print("Hit", text, round((t - __timer) * 1000, 4), "ms")
+#     if text not in __times:
+#         __times[text] = 0
+#     __times[text] += t - __timer
+#     __timer = t
