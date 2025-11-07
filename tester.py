@@ -6,7 +6,7 @@ import time
 from natsort import natsorted
 
 dir = './'
-dir = './testy_dos'
+# dir = './testy_dos'
 # dir = './testy_han'
 # dir = './testy'
 
