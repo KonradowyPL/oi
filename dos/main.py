@@ -45,41 +45,46 @@ def main():
 
     timer("grid")
 
-    queue = deque([(0, 0)])
+    queue = deque([0])
     # floodfill algorithm on the board
     while queue:
-        x, y = queue.popleft()
-        distance = grid[y * size + x] + 1
+        origIndex = queue.popleft()
+        distance = grid[origIndex] + 1
+
+        # INDEX = y * size + x
 
         # flattened out list is 20ms faster than loop for 1000x1000 grid :)
 
+        div = origIndex // size
+        mod = origIndex % size
+
         # RIGHT
-        nx, ny = x + 1, y
-        index = ny * size + nx
-        if 0 <= nx < size and 0 <= ny < size and grid[index] == 0:
-            grid[index] = distance
-            queue.append((nx, ny))
+        if mod != size - 1:
+            index = origIndex + 1
+            if grid[index] == 0:
+                grid[index] = distance
+                queue.append(index)
 
         # LEFT
-        nx, ny = x - 1, y
-        index = ny * size + nx
-        if 0 <= nx < size and 0 <= ny < size and grid[index] == 0:
-            grid[index] = distance
-            queue.append((nx, ny))
+        if mod != 0:
+            index = origIndex - 1
+            if grid[index] == 0:
+                grid[index] = distance
+                queue.append(index)
 
         # DOWN
-        nx, ny = x, y + 1
-        index = ny * size + nx
-        if 0 <= nx < size and 0 <= ny < size and grid[index] == 0:
-            grid[index] = distance
-            queue.append((nx, ny))
+        if div != size - 1:
+            index = origIndex + size
+            if grid[index] == 0:
+                grid[index] = distance
+                queue.append(index)
 
         # UP
-        nx, ny = x, y - 1
-        index = ny * size + nx
-        if 0 <= nx < size and 0 <= ny < size and grid[index] == 0:
-            grid[index] = distance
-            queue.append((nx, ny))
+        if div != 0:
+            index = origIndex - size
+            if grid[index] == 0:
+                grid[index] = distance
+                queue.append(index)
 
     grid[0] = 0
 
