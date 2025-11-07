@@ -88,9 +88,7 @@ def main():
 
     timer("floodfill")
 
-    arraySegmentSize = 256
-    maxPossibleDistance = max(grid) + 1
-    maxPossibleDistance += arraySegmentSize - (maxPossibleDistance % arraySegmentSize)
+    maxPossibleDistance = max(grid)
 
     timer("floodfill.max")
 
@@ -108,7 +106,7 @@ def main():
     distances = Counter(grid[fort] for fort in forts)
 
     # maps distance to fort =>> distance to fort + order in which fort gets selected
-    diffs = np.zeros(maxPossibleDistance, dtype=np.int32)
+    diffs = np.zeros(maxPossibleDistance + 1, dtype=np.int32)
 
     accumulator = -1
     for key in sorted(distances.keys(), reverse=True):  # pyright:ignore
@@ -118,14 +116,15 @@ def main():
 
         diffs[key] = result
 
-    maxValues = diffs.reshape(-1, arraySegmentSize).max(axis=1)
+    maxIndex = diffs.argmax()
+    maxVal = diffs[maxIndex]
 
     timer("enter-loop")
 
     # main loop
     for day in range(days):
         timer("loop-begin")
-        print(max(maxValues.max(), 0))
+        print(maxVal)
         timer("print")
         # next fort
         fort = futureForts[day]
@@ -141,22 +140,30 @@ def main():
                 del distances[dist]
                 diffs[dist] = 0
 
-            timer("removing-before")
-
+            timer('removing-before')
+            
             # make all forts behind it 1 closer
             diffs[: dist + 1] -= 1
 
-            # update max values
-            segmentIndex = dist // arraySegmentSize
-            if segmentIndex > 0:
-                maxValues[:segmentIndex] -= 1
+            # if index was affected
+            if maxIndex == dist:
+                maxIndex = np.argmax(diffs)
+                maxVal = max(diffs[maxIndex], 0)
 
-            segStart = segmentIndex * arraySegmentSize
-            segEnd = segStart + arraySegmentSize
-            maxValues[segmentIndex] = np.max(diffs[segStart:segEnd])
+                timer('removing-exact')
 
-            timer('removing-fort')
-            
+            elif maxIndex < dist + 1:
+                newMaxIndex = np.argmax(diffs[dist:]) + dist
+                newMaxVal = diffs[newMaxIndex]
+                if newMaxVal > maxVal - 1:
+                    maxIndex = newMaxIndex
+                    maxVal = newMaxVal
+                else:
+                    maxVal -= 1
+                timer('removing-partial')
+                
+
+            timer("removing-fort")
             continue
 
         # adding fort
@@ -175,14 +182,25 @@ def main():
             diffs[dist] = last + 1
             diffs[0:dist] += 1
 
-            segmentIndex = dist // arraySegmentSize
-            if segmentIndex > 0:
-                maxValues[:segmentIndex] += 1
+            # calculate new maximum value
+            if maxIndex < dist + 1:
+                # previous max was inside modifed array
+                if last >= maxVal:
+                    # new fort is greater
+                    maxIndex = dist
+                    maxVal = last + 1
+                else:
+                    maxVal = diffs[maxIndex]
+            else:
+                # previous max was outside modified array
+                # find new max inside
+                newMaxIndex = np.argmax(diffs[0 : dist + 1])
+                newMaxVal = diffs[newMaxIndex]
 
-            segStart = segmentIndex * arraySegmentSize
-            segEnd = segStart + arraySegmentSize
-            maxValues[segmentIndex] = np.max(diffs[segStart:segEnd])
-
+                # if is greater set as new max
+                if newMaxVal > maxVal:
+                    maxIndex = newMaxIndex
+                    maxVal = newMaxVal
             timer("adding-first-fort")
             continue
 
@@ -191,22 +209,25 @@ def main():
 
         # move all forts behind it one tile further
         diffs[0 : dist + 1] += 1
+        # calculate new maximum value
+        if maxIndex < dist + 1:
+            # was inside modified zone
+            maxVal = diffs[maxIndex]
+
+        else:
+            # was outside modified zone
+
+            newMaxIndex = np.argmax(diffs[0 : dist + 1])
+            newMaxVal = diffs[newMaxIndex]
+
+            # if is greater set as new max
+            if newMaxVal > maxVal:
+                maxIndex = newMaxIndex
+                maxVal = newMaxVal
 
         timer("adding-next-fort")
-        
-        
-        # update max values
-        segmentIndex = (dist + 1) // arraySegmentSize
-        if segmentIndex > 0:
-            maxValues[:segmentIndex] += 1
 
-        segStart = segmentIndex * arraySegmentSize
-        segEnd = segStart + arraySegmentSize
-        maxValues[segmentIndex] = np.max(diffs[segStart:segEnd])
-
-        timer("adding-next-fort-computing-max")
-
-    print(max(maxValues.max(), 0))
+    print(max(maxVal, 0))
 
 
 if __name__ == "__main__":
