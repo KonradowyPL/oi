@@ -4,6 +4,8 @@ import numpy as np
 import time
 from array import array
 
+arraySegmentSize = 64
+
 __timer_enabled = True
 __timer = time.time()
 __times = {}
@@ -140,28 +142,36 @@ def main():
                 del distances[dist]
                 diffs[dist] = 0
 
-            timer('removing-before')
-            
+            timer("removing-before")
+
             # make all forts behind it 1 closer
+            timer("null")
+
             diffs[: dist + 1] -= 1
+            timer("math")
 
             # if index was affected
             if maxIndex == dist:
                 maxIndex = np.argmax(diffs)
                 maxVal = max(diffs[maxIndex], 0)
 
-                timer('removing-exact')
+                timer("removing-exact")
 
-            elif maxIndex < dist + 1:
-                newMaxIndex = np.argmax(diffs[dist:]) + dist
-                newMaxVal = diffs[newMaxIndex]
-                if newMaxVal > maxVal - 1:
-                    maxIndex = newMaxIndex
-                    maxVal = newMaxVal
-                else:
-                    maxVal -= 1
-                timer('removing-partial')
-                
+            # TODO: this might potentially be the reason multiple tests would fail
+            else:
+                maxVal -= 1
+            
+            # elif maxIndex < dist + 1:
+            #     newMaxIndex = np.argmax(diffs[dist:]) + dist
+            #     newMaxVal = diffs[newMaxIndex]
+            #     if newMaxVal > maxVal - 1:
+            #         maxIndex = newMaxIndex
+            #         maxVal = newMaxVal
+            #         timer("removing-partial.succeed")
+
+            #     else:
+            #         maxVal -= 1
+            #         timer("removing-partial.fail")
 
             timer("removing-fort")
             continue
@@ -180,7 +190,10 @@ def main():
 
             # add new fort to diffs array
             diffs[dist] = last + 1
+            timer("null")
+
             diffs[0:dist] += 1
+            timer("math")
 
             # calculate new maximum value
             if maxIndex < dist + 1:
@@ -208,7 +221,11 @@ def main():
         distances[dist] += 1
 
         # move all forts behind it one tile further
+        timer("null")
+
         diffs[0 : dist + 1] += 1
+        timer("math")
+
         # calculate new maximum value
         if maxIndex < dist + 1:
             # was inside modified zone
