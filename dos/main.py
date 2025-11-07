@@ -22,10 +22,9 @@ def timer(text: str):
 
 
 def main():
-    stdin = sys.stdin.read()
-    data = stdin.split("\n")
+    stdin = sys.stdin
 
-    a = data[0].split()
+    a = next(stdin).split()
     size, days = int(a[0]), int(a[1])
 
     # array to save 3 nanoseconds
@@ -36,7 +35,8 @@ def main():
     forts = set()
 
     # mark obstructions and forts
-    for y, row in enumerate(data[1 : size + 1]):
+    for y in range(size):
+        row = next(stdin)
         for x, char in enumerate(row):
             if char == "#":
                 grid[y * size + x] = -1
@@ -91,8 +91,9 @@ def main():
 
     # parse forts that will be built in the future
     futureForts = array("l", [0]) * days
-    for index, row in enumerate(data[size + 1 : -1]):
-        a = row.split()
+    for index in range(days):
+        row = next(stdin)
+        a = row.split(" ")
         y, x = int(a[0]) - 1, int(a[1]) - 1
         futureForts[index] = y * size + x
 
