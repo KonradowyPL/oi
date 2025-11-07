@@ -25,11 +25,13 @@ def main():
     stdin = sys.stdin.read()
     data = stdin.split("\n")
 
-    a = data[0].split(" ")
+    a = data[0].split()
     size, days = int(a[0]), int(a[1])
 
     # array to save 3 nanoseconds
     grid = array("l", [0]) * (size * size)
+
+    timer("grid.alloc")
 
     forts = set()
 
@@ -78,7 +80,7 @@ def main():
         if 0 <= nx < size and 0 <= ny < size and grid[index] == 0:
             grid[index] = distance
             queue.append((nx, ny))
-    
+
     grid[0] = 0
 
     timer("floodfill")
@@ -211,7 +213,6 @@ def main():
                 maxVal = newMaxVal
 
             continue
-        
 
     print(max(maxVal, 0))
 
@@ -221,7 +222,7 @@ if __name__ == "__main__":
 
 
 if __timer_enabled:
-    timer('finish')
+    timer("finish")
     # cool visualiastion
     s = {k: v for k, v in sorted(__times.items(), key=lambda item: -item[1])}
     maxLen = max(map(len, __times.keys()))
