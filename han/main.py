@@ -1,11 +1,13 @@
 import sys
+import time
 
+start = time.time()
 
 numMoves = 0
 buffer = []
 
 
-def move(start: int, end: int, stacks: list, itemMap: dict):
+def move(start: int, end: int, stacks: list, itemMap: list):
     global numMoves
 
     if start == end:
@@ -22,7 +24,7 @@ def move(start: int, end: int, stacks: list, itemMap: dict):
     buffer.append((start + 1, end + 1))
 
 
-def prepare(stacks: list, itemMap: dict):
+def prepare(stacks: list, itemMap: list):
     one = itemMap[1]
 
     # check weaher any modifications are nessesarry
@@ -57,45 +59,50 @@ def prepare(stacks: list, itemMap: dict):
 
 
 def main():
+    print(f"reached main at {round(time.time() - start, 3)}", file=sys.stderr)
     global numMoves
 
-    stdin = sys.stdin.read()
-    data = stdin.split("\n")
-    a = data[0].split(" ")
-    maxNum, numStacks = int(a[0]), int(a[1])
+    maxNum, numStacks = map(int, next(sys.stdin).split())
 
-    stacks = []
-    itemMap = {}
+    stacks: list = [None] * numStacks
+    itemMap = [0] * (maxNum + 1)
 
-    printedMoves = False
-
-    for index, line in enumerate(data[1 : numStacks + 1]):
-        items = list(map(int, line.strip().split(" ")[1:]))
-        stacks.append(items)
+    for index in range(numStacks):
+        # skip the first number in the line (stack size)
+        parts = next(sys.stdin).split()
+        items = list(map(int, parts[1:]))
+        stacks[index] = items
         for item in items:
             itemMap[item] = index
 
+    print(f"reached parse at {round(time.time() - start, 3)}", file=sys.stderr)
+
     prepare(stacks, itemMap)
 
+    print(f"reached prepare at {round(time.time() - start, 3)}", file=sys.stderr)
+
     one = itemMap[1]
+    num = 1
 
-    for num in range(1, maxNum + 1, 1):
-        stack = itemMap[num]
-        if stack == one:
-            continue
+    # first loop: looping until found incorrect peace
 
-        if not printedMoves:
-            print(numMoves + maxNum - num + 1)
-            for line in buffer:
-                print(line[0], line[1])
-            printedMoves = True
+    while itemMap[num] == one and num < maxNum:
+        num += 1
 
-        print(stack + 1, one + 1)
+    print(f"reached fist loop at {round(time.time() - start, 3)}", file=sys.stderr)
 
-    if not printedMoves:
-        print(numMoves)
-        for line in buffer:
-            print(line[0], line[1])
+    # print number of moves
+    print(numMoves + maxNum - num + 1)
+
+    for line in buffer:
+        print(line[0], line[1])
+
+    # second loop: print remaining items
+    # HOW PRINTING ALONE TAKES 0.5s??
+    for num in range(num, maxNum + 1):
+        sys.stdout.write(f"{itemMap[num] + 1} {one + 1}\n")
+
+    print(f"reached end at {round(time.time() - start, 3)}", file=sys.stderr)
 
 
 if __name__ == "__main__":
