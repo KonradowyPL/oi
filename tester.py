@@ -6,11 +6,11 @@ import time
 from natsort import natsorted
 
 # dir = './'
-# dir = './testy_dos'
-dir = './testy_han'
+dir = './testy_dos'
+# dir = './testy_han'
 # dir = './testy'
 
-files = os.listdir(f"{dir}/in2/")
+files = os.listdir(f"{dir}/in/")
 files = natsorted(files)
 
 for file in files:
@@ -22,7 +22,7 @@ for file in files:
     print("Running test", fileName, end="")
     sys.stdout.flush()
 
-    fileData = open(f"{dir}/in2/{fileName}.in").read()
+    fileData = open(f"{dir}/in/{fileName}.in").read()
 
     start = time.time()
     result = subprocess.run(
@@ -42,8 +42,8 @@ for file in files:
         print(result.stderr)
         break
 
-    data = result.stdout.strip().split('\n')[0]
-    expected = open(f"{dir}/out2/{fileName}.out").read().strip().split('\n')[0]
+    data = result.stdout.strip()#.split('\n')[0]
+    expected = open(f"{dir}/out/{fileName}.out").read().strip()#.split('\n')[0]
 
     if expected != data:
         print("Failed:")
