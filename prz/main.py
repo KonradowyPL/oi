@@ -110,6 +110,8 @@ def visitWebpage(name):
 
     numMoves += keys
 
+    # print("Visiting", name)
+    
     if tabLen <= len(name):
         buffer += "T" + "B" * (len(lastVisit) - prefixLen) + name[prefixLen:] + "E"
     else:
@@ -132,6 +134,7 @@ def visitWebpage(name):
 
 
 def maxLen(name) -> int:
+    # print("maxlen called, searching for", name)
     l = 0
     for ele in keywords:
         if ele.startswith(name) and len(name) > l:
@@ -145,10 +148,12 @@ def visitTree(prefix, currentTree,):
     # longest key has to be last
     # we don't care about the rest
     # longestKey = max(currentTree, key=len)
-    sortedKeys = sorted(currentTree, key=lambda x: maxLen(prefix + x))
+    # print("Sorting tree", currentTree.keys())
+    sortedKeys = sorted(currentTree.keys(), key=lambda x: maxLen(prefix + x), )
     longestKey = sortedKeys[-1]
+    # print("Sorted:", sortedKeys, "longest key:", longestKey)
     
-    for key in sortedKeys:
+    for key in currentTree:
         if key == longestKey:
             continue
         if type(currentTree[key]) == str:
