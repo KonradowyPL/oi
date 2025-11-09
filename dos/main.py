@@ -76,7 +76,7 @@ def main():
         futureForts[index] = y * size + x
 
     # maps distance to start =>> number of forts that far
-    distances = Counter(grid[fort] for fort in forts)
+    distances = dict(Counter(grid[fort] for fort in forts))
 
     # maps distance to fort =>> distance to fort + order in which fort gets selected
     diffs = np.zeros(maxPossibleDistance + 1, dtype=np.int32)
@@ -119,20 +119,18 @@ def main():
                 maxVal = max(diffs[maxIndex], 0)
 
             # TODO: this might potentially be the reason multiple tests would fail
-            else:
-                maxVal -= 1
+            # else:
+            #     maxVal -= 1
 
-            # elif maxIndex < dist + 1:
-            #     newMaxIndex = np.argmax(diffs[dist:]) + dist
-            #     newMaxVal = diffs[newMaxIndex]
-            #     if newMaxVal > maxVal - 1:
-            #         maxIndex = newMaxIndex
-            #         maxVal = newMaxVal
-            #         timer("removing-partial.succeed")
+            elif maxIndex < dist + 1:
+                newMaxIndex = np.argmax(diffs[dist:]) + dist
+                newMaxVal = diffs[newMaxIndex]
+                if newMaxVal > maxVal - 1:
+                    maxIndex = newMaxIndex
+                    maxVal = newMaxVal
 
-            #     else:
-            #         maxVal -= 1
-            #         timer("removing-partial.fail")
+                else:
+                    maxVal -= 1
 
             continue
 
