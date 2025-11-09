@@ -33,6 +33,7 @@ inline void prepare(vector<vector<ll>> &stacks, vector<ll> &itemMap) {
             break;
         }
     }
+    
     if (sorted) return;
 
     // Move to empty stack if available
@@ -98,18 +99,15 @@ int main() {
     prepare(stacks, itemMap);
 
     ll one = itemMap[1];
-
     ll num = 1;
+
 
     while (num <= maxNum && itemMap[num] == one) num++;
 
-    cout << numMoves << " " << maxNum << " " << num <<  "" << itemMap[maxNum] << " " <<  itemMap[1] <<"\n";
-
-    if (num == maxNum) {
+    if (num == maxNum + 1) {
         cout << 0 << '\n';
         return 0;
     }
-
 
     cout << numMoves + maxNum - num + 1 << '\n';
 
@@ -117,16 +115,11 @@ int main() {
     for (auto &[s, e] : moveBuffer)
         cout << s << ' ' << e << '\n';
 
-    // Batch output
-    string out;
-    out.reserve((maxNum - num + 1) * 16); // preallocate for speed
+
     for (ll i = num; i <= maxNum; ++i) {
-        out += to_string(itemMap[i] + 1);
-        out += ' ';
-        out += to_string(one + 1);
-        out += '\n';
+        cout <<  itemMap[i] + 1 << " " << one + 1 << "\n";
     }
-    cout << out;
+    // cout << out;
 
     return 0;
 }

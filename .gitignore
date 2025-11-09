@@ -2,3 +2,4 @@ testy*
 bin
 temp*
 __pycache__
+*.out
