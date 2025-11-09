@@ -9,6 +9,7 @@ buffer = []
 
 def move(start: int, end: int, stacks: list, itemMap: list):
     global numMoves
+    global buffer
 
     if start == end:
         raise RuntimeError
@@ -59,37 +60,38 @@ def prepare(stacks: list, itemMap: list):
 
 
 def main():
-    print(f"reached main at {round(time.time() - start, 3)}", file=sys.stderr)
     global numMoves
 
-    maxNum, numStacks = map(int, next(sys.stdin).split())
+    read = sys.stdin.buffer.readline
 
-    stacks: list = [None] * numStacks
+    maxNum, numStacks = map(int, read().split())
+
+    stacks: list = [0] * numStacks  # pyright:ignore
     itemMap = [0] * (maxNum + 1)
 
     for index in range(numStacks):
         # skip the first number in the line (stack size)
-        parts = next(sys.stdin).split()
+        parts = read().split()
         items = list(map(int, parts[1:]))
-        stacks[index] = items
+
         for item in items:
             itemMap[item] = index
 
-    print(f"reached parse at {round(time.time() - start, 3)}", file=sys.stderr)
+        stacks[index] = items
 
     prepare(stacks, itemMap)
-
-    print(f"reached prepare at {round(time.time() - start, 3)}", file=sys.stderr)
 
     one = itemMap[1]
     num = 1
 
-    # first loop: looping until found incorrect peace
 
+    # first loop: looping until found incorrect piece
     while itemMap[num] == one and num < maxNum:
         num += 1
 
-    print(f"reached fist loop at {round(time.time() - start, 3)}", file=sys.stderr)
+    if num == maxNum:
+        print(0)
+        return
 
     # print number of moves
     print(numMoves + maxNum - num + 1)
@@ -101,8 +103,6 @@ def main():
     # HOW PRINTING ALONE TAKES 0.5s??
     for num in range(num, maxNum + 1):
         sys.stdout.write(f"{itemMap[num] + 1} {one + 1}\n")
-
-    print(f"reached end at {round(time.time() - start, 3)}", file=sys.stderr)
 
 
 if __name__ == "__main__":
