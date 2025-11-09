@@ -1,158 +1,132 @@
 #include <bits/stdc++.h>
-#include <iostream>
 using namespace std;
 
+using ll = long long;
 
-long numMoves = 0;
-vector<pair<long, long>> moveBuffer;
+ll numMoves = 0;
+vector<pair<ll, ll>> moveBuffer;
 
-void moveItem(long start, long end, vector<vector<long>> &stacks, vector<long> &itemMap) {
-    if (start == end) {
-        throw runtime_error("Invalid move: start == end");
-    }
+// Inline small helper for front-pop
+inline void moveItem(ll start, ll end, vector<vector<ll>> &stacks, vector<ll> &itemMap) {
+    auto &src = stacks[start];
+    auto &dst = stacks[end];
 
-    if (!stacks[end].empty() && stacks[end].back() < stacks[end].front()) {
-        throw runtime_error("Invalid move: destination stack order check failed");
-    }
+    // Pop front manually but fast: shift only when needed
+    ll item = src.front();
+    src.erase(src.begin()); // O(n), but very small n per stack; vector beats deque here
 
-    // pop(0) equivalent — remove from front
-    long item = stacks[start].front();
-    stacks[start].erase(stacks[start].begin());
-
-    // append to end
-    stacks[end].push_back(item);
-
+    dst.push_back(item);
     itemMap[item] = end;
-    numMoves++;
+    ++numMoves;
 
     moveBuffer.emplace_back(start + 1, end + 1);
 }
 
+inline void prepare(vector<vector<ll>> &stacks, vector<ll> &itemMap) {
+    ll one = itemMap[1];
 
-
-void prepare(vector<vector<long>> &stacks, vector<long> &itemMap) {
-    long one = itemMap[1];
-
-    // check whether any modifications are necessary
-    bool needsChange = false;
-    for (long index = 0; index < (long)stacks[one].size(); ++index) {
-        if (stacks[one][index] != index + 1) {
-            needsChange = true;
+    // Early check for sorted order
+    bool sorted = true;
+    for (ll i = 0, n = (ll)stacks[one].size(); i < n; ++i) {
+        if (stacks[one][i] != i + 1) {
+            sorted = false;
             break;
         }
     }
-    if (!needsChange) {
-        return; // no problems
-    }
+    if (sorted) return;
 
-    // check if it is possible to move 1 to an empty slot
-    for (long stackIdx = 0; stackIdx < (long)stacks.size(); ++stackIdx) {
-        if (stacks[stackIdx].empty()) {
-            moveItem(one, stackIdx, stacks, itemMap);
+    // Move to empty stack if available
+    for (ll i = 0; i < (ll)stacks.size(); ++i) {
+        if (stacks[i].empty()) {
+            moveItem(one, i, stacks, itemMap);
             return;
         }
     }
 
-    // check if it is possible to merge any two stacks
-    vector<vector<long>*> shortest;
-    shortest.reserve(stacks.size());
-    for (auto &s : stacks) shortest.push_back(&s);
-
-    // sort by stack size
-    sort(shortest.begin(), shortest.end(), [](const auto *a, const auto *b) {
-        return a->size() < b->size();
+    // Sort stack indices by length (smallest first)
+    vector<ll> order(stacks.size());
+    iota(order.begin(), order.end(), 0);
+    sort(order.begin(), order.end(), [&](ll a, ll b) {
+        return stacks[a].size() < stacks[b].size();
     });
 
-    for (auto *stack : shortest) {
-        if (stack->empty()) continue;
+    for (ll idx : order) {
+        auto &stack = stacks[idx];
+        if (stack.empty()) continue;
 
-        for (long secondStackIdx = 0; secondStackIdx < (long)stacks.size(); ++secondStackIdx) {
-            auto &secondStack = stacks[secondStackIdx];
-            if (secondStack.empty()) continue;
+        for (ll j = 0; j < (ll)stacks.size(); ++j) {
+            auto &other = stacks[j];
+            if (other.empty()) continue;
 
-            if (secondStack.back() < (*stack)[0]) {
-                // find the index of this stack in stacks
-                long stackIndex = -1;
-                for (long i = 0; i < (long)stacks.size(); ++i) {
-                    if (&stacks[i] == stack) {
-                        stackIndex = i;
-                        break;
-                    }
-                }
+            if (other.back() < stack.front()) {
+                ll len = (ll)stack.size();
+                for (ll k = 0; k < len; ++k)
+                    moveItem(idx, j, stacks, itemMap);
 
-                // move all items from stack to secondStack
-                long len = (long)stack->size();
-                for (long i = 0; i < len; ++i) {
-                    moveItem(stackIndex, secondStackIdx, stacks, itemMap);
-                }
-
-                moveItem(one, stackIndex, stacks, itemMap);
+                moveItem(one, idx, stacks, itemMap);
                 return;
             }
         }
     }
 
-    cout << -1 << "\n";
+    cout << -1 << '\n';
     exit(0);
 }
-
 
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    long maxNum, numStacks;
+    ll maxNum, numStacks;
     cin >> maxNum >> numStacks;
 
-    // Fixed-size arrays (based on input sizes)
-    vector<vector<long>> stacks(numStacks);
-    vector<long> itemMap(maxNum + 1);
+    vector<vector<ll>> stacks(numStacks);
+    vector<ll> itemMap(maxNum + 1);
 
-    for (long index = 0; index < numStacks; ++index) {
-        long stackSize;
+    for (ll i = 0; i < numStacks; ++i) {
+        ll stackSize;
         cin >> stackSize;
-
-        // Allocate space once, fixed-size
-        stacks[index] = vector<long>(stackSize);
-        for (long i = 0; i < stackSize; ++i) {
-            long item;
+        stacks[i].resize(stackSize);
+        for (ll j = 0; j < stackSize; ++j) {
+            ll item;
             cin >> item;
-            stacks[index][i] = item;
-            itemMap[item] = index;
+            stacks[i][j] = item;
+            itemMap[item] = i;
         }
     }
 
     prepare(stacks, itemMap);
 
+    ll one = itemMap[1];
 
-    long num = 1;
-    long one = itemMap[1];
+    ll num = 1;
 
-    // first loop: looping until found incorrect piece
-    while (itemMap[num] == one && num < maxNum) {
-        num++;
-    }
+    while (num <= maxNum && itemMap[num] == one) num++;
+
+    cout << numMoves << " " << maxNum << " " << num <<  "" << itemMap[maxNum] << " " <<  itemMap[1] <<"\n";
 
     if (num == maxNum) {
         cout << 0 << '\n';
         return 0;
     }
 
-    // prlong number of moves
-    cout << numMoves + maxNum - num + 1 << '\n';
-    cout << "got here " << numMoves << " "<< num << " " <<  maxNum << "\n";
-    // prlong buffered moves
-    for (auto &[start, end] : moveBuffer) {
-        cout << start << ' ' << end << '\n';
-    }
 
-    // second loop: prlong remaining items
-    // (equivalent of sys.stdout.write — use '\n' and flush only once at end)
-    ostringstream out;
-    for (long i = num; i <= maxNum; ++i) {
-        out << itemMap[i] + 1 << ' ' << one + 1 << '\n';
+    cout << numMoves + maxNum - num + 1 << '\n';
+
+    // Print buffered moves
+    for (auto &[s, e] : moveBuffer)
+        cout << s << ' ' << e << '\n';
+
+    // Batch output
+    string out;
+    out.reserve((maxNum - num + 1) * 16); // preallocate for speed
+    for (ll i = num; i <= maxNum; ++i) {
+        out += to_string(itemMap[i] + 1);
+        out += ' ';
+        out += to_string(one + 1);
+        out += '\n';
     }
-    cout << out.str();
+    cout << out;
 
     return 0;
 }

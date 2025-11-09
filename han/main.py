@@ -89,9 +89,9 @@ def main():
     while itemMap[num] == one and num < maxNum:
         num += 1
 
-    if num == maxNum:
-        print(0)
-        return
+    # if num == maxNum:
+    #     print(0)
+    #     return
 
     # print number of moves
     print(numMoves + maxNum - num + 1)

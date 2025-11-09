@@ -3,7 +3,8 @@
  for inFile in testy_han/in2/*.in
     begin
         cat $inFile
-        python main.py < $inFile
+        # python main.py < $inFile
+        ./a.out < $inFile
     end | ./bin/chk
 end
 
