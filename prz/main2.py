@@ -1,5 +1,7 @@
 import sys
 
+from numpy import long
+
 stdin = sys.stdin.read()
 data = stdin.split("\n")
 
@@ -111,7 +113,7 @@ def visitWebpage(name):
     numMoves += keys
 
     # print("Visiting", name)
-    
+
     if tabLen <= len(name):
         buffer += "T" + "B" * (len(lastVisit) - prefixLen) + name[prefixLen:] + "E"
     else:
@@ -133,28 +135,17 @@ def visitWebpage(name):
     lastVisit = name
 
 
-def maxLen(name) -> int:
-    # print("maxlen called, searching for", name)
-    l = 0
-    for ele in keywords:
-        if ele.startswith(name) and len(name) > l:
-            l = len(name)
-
-    return l
-
 # accually visiting keys:
-def visitTree(prefix, currentTree,):
+def visitTree(prefix, currentTree, first = False):
     # print("called with", prefix, currentTree)
     # longest key has to be last
     # we don't care about the rest
-    # longestKey = max(currentTree, key=len)
+    longestKey = max(currentTree, key=len)
     # print("Sorting tree", currentTree.keys())
-    sortedKeys = sorted(currentTree.keys(), key=lambda x: maxLen(prefix + x), )
-    longestKey = sortedKeys[-1]
     # print("Sorted:", sortedKeys, "longest key:", longestKey)
-    
+
     for key in currentTree:
-        if key == longestKey:
+        if key == longestKey and first:
             continue
         if type(currentTree[key]) == str:
             visitWebpage(prefix + key)
@@ -162,14 +153,15 @@ def visitTree(prefix, currentTree,):
         # print("visiting", prefix, key)
         visitTree(prefix + key, currentTree[key])
 
-    if type(currentTree[longestKey]) == str:
+    if type(currentTree[longestKey]) == str and first:
         visitWebpage(prefix + longestKey)
         return
     # print("visiting", longestKey)
-    visitTree(prefix + longestKey, currentTree[longestKey])
+    if first:
+        visitTree(prefix + longestKey, currentTree[longestKey], True)
 
 
-visitTree("", tree)
+visitTree("", tree, True)
 
 # decision tree:
 # aaaa:
