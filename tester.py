@@ -5,12 +5,12 @@ import sys
 import time
 from natsort import natsorted
 
-# dir = './'
-dir = './testy_dos'
+dir = './'
+# dir = './testy_dos'
 # dir = './testy_han'
-# dir = './testy'
+dir = './testy1'
 
-files = os.listdir(f"{dir}/in/")
+files = os.listdir(f"{dir}/in")
 files = natsorted(files)
 
 for file in files:
@@ -42,8 +42,8 @@ for file in files:
         print(result.stderr)
         break
 
-    data = result.stdout.strip()#.split('\n')[0]
-    expected = open(f"{dir}/out/{fileName}.out").read().strip()#.split('\n')[0]
+    data = result.stdout.strip().split('\n')[0]
+    expected = open(f"{dir}/out/{fileName}.out").read().strip().split('\n')[0]
 
     if expected != data:
         print("Failed:")
