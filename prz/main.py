@@ -3,28 +3,10 @@ import time
 
 start = time.time()
 
-stdin = sys.stdin.read()
-data = stdin.split("\n")
-
-keywords = data[1:]
-
-if keywords[-1] == "":
-    keywords = keywords[:-1]
-
-keywords.sort(key=len)
-
-print(f"Reached parse at {round(time.time() - start, 4)}!", file=sys.stderr)
-
-# keywords = [
-#     "aaaaba",
-#     "aaaaczzz",
-#     "aaaadb",
-# ]  # "zada", "zawe", "zawd", "zapi"]
-
-tree: dict = {keywords[0]: ""}
-
-numMoves = 0
+keyPresses = 0
 buffer = ""
+lastVisit = ""
+tree: dict = {}
 
 
 def addToTree(key):
@@ -53,9 +35,7 @@ def addToTree(key):
                     break
         else:
             break
-        # if "" in currentTree:
-        #     print('breaking')
-        #     break
+
     for treeKey in currentTree:
         # find if there is a key that start with the same letter
         if len(treeKey) > 0 and key[0] == treeKey[0]:
@@ -66,9 +46,8 @@ def addToTree(key):
                     break
             else:
                 prefixLen += 1
-            # print('matched prefix', prefixLen, key, treeKey, len(treeKey))
+
             if prefixLen == len(treeKey):
-                # TODO
                 currentTree[treeKey][key[prefixLen:]] = ""
             else:
                 subKeys = currentTree[treeKey]
@@ -85,20 +64,12 @@ def addToTree(key):
     currentTree[key] = ""
 
 
-# building the tree
-for key in keywords[1:]:
-    addToTree(key)
-
-print(f"Reached build at {round(time.time() - start, 4)}!", file=sys.stderr)
-
-lastVisit = ""
-
-
 def visitWebpage(name):
     global lastVisit
-    global numMoves
+    global keyPresses
     global buffer
 
+    # calculates amount of characters both strings have in common
     prefixLen = 0
     for prefixLen in range(min(len(name), len(lastVisit))):
         if name[prefixLen] != lastVisit[prefixLen]:
@@ -116,39 +87,14 @@ def visitWebpage(name):
 
     keys = min(tabLen, len(name)) + 1
 
-    numMoves += keys
-
-    # print("Visiting", name)
+    keyPresses += keys
 
     if tabLen <= len(name):
         buffer += "T" + "B" * (len(lastVisit) - prefixLen) + name[prefixLen:] + "E"
     else:
         buffer += name + "E"
 
-    # print(
-    #     "visit: matched prefix of",
-    #     prefixLen,
-    #     "tab:",
-    #     tabLen,
-    #     "notab:",
-    #     len(name),
-    #     "forpage",
-    #     name,
-    # )
-
-    # print("best version", keys)
-
     lastVisit = name
-
-
-def maxLen(string):
-    # print("called with", string)
-    l = 0
-    for item in keywords:
-        if item.startswith(string):
-            l = max(l, len(item))
-
-    return l
 
 
 # accually visiting keys:
@@ -161,20 +107,38 @@ def visitTree(prefix, currentTree):
         visitTree(prefix + key, item)
 
 
-visitTree("", tree)
+def main():
+    global tree
 
-print(f"Reached visit at {round(time.time() - start, 4)}!", file=sys.stderr)
+    stdin = sys.stdin.read()
+    data = stdin.split("\n")
 
-# decision tree:
-# aaaa:
-#  -> ba
-#  -> db
-#  -> czzzz
+    keywords = data[1:]
+
+    if keywords[-1] == "":
+        keywords = keywords[:-1]
+
+    keywords.sort(key=len)
+
+    print(f"Reached parse at {round(time.time() - start, 4)}!", file=sys.stderr)
+
+    tree = {keywords[0]: ""}
+
+    # building the tree
+    for key in keywords[1:]:
+        addToTree(key)
+
+    print(f"Reached build at {round(time.time() - start, 4)}!", file=sys.stderr)
+
+    visitTree("", tree)
+
+    print(f"Reached visit at {round(time.time() - start, 4)}!", file=sys.stderr)
+
+    print(len(buffer))
+    print(buffer)
+
+    print(f"Reached print at {round(time.time() - start, 4)}!", file=sys.stderr)
 
 
-print(len(buffer))
-print(buffer)
-
-print(f"Reached print at {round(time.time() - start, 4)}!", file=sys.stderr)
-
-# print(tree)
+if __name__ == "__main__":
+    main()
