@@ -128,7 +128,7 @@ def main():
     # building the tree
     for key in keywords[1:]:
         addToTree(key)
-
+    print(tree)
     print(f"Reached build at {round(time.time() - start, 4)}!", file=sys.stderr)
 
     visitTree("", tree)

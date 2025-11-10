@@ -1,142 +1,96 @@
 #include <iostream>
 #include <string>
-#include <vector>
+#include <unordered_map>
+#include <memory>
 #include <algorithm>
+using namespace std;
 
-// Insertion-ordered map implementation
-template<typename K, typename V>
-class OrderedMap {
-private:
-    std::vector<std::pair<K, V>> items;
-
-public:
-    bool contains(const K& key) const {
-        return std::any_of(items.begin(), items.end(),
-                           [&](const auto& p) { return p.first == key; });
-    }
-
-    V& operator[](const K& key) {
-        for (auto& [k, v] : items)
-            if (k == key)
-                return v;
-        items.push_back({key, V{}});
-        return items.back().second;
-    }
-
-    void erase(const K& key) {
-        items.erase(std::remove_if(items.begin(), items.end(),
-                                   [&](const auto& p) { return p.first == key; }),
-                    items.end());
-    }
-
-    auto begin() { return items.begin(); }
-    auto end() { return items.end(); }
-    auto begin() const { return items.begin(); }
-    auto end() const { return items.end(); }
-
-    bool empty() const { return items.empty(); }
-};
-
-// Tree node
 struct Node {
-    OrderedMap<std::string, Node> children;
+    unordered_map<string, shared_ptr<Node>> children;
 };
 
-// Add key to prefix tree
-void addToTree(Node& root, std::string key) {
-    if (key.empty()) return; // prevent empty string errors
+shared_ptr<Node> tree = make_shared<Node>();
 
-    Node* current = &root;
-    bool running = true;
+void addToTree(shared_ptr<Node> currentTree, string key) {
+    while (true) {
+        bool matched = false;
 
-    // Step 1: traverse and merge existing prefixes
-    while (running) {
-        bool found = false;
-
-        for (auto& [treeKey, node] : current->children) {
-            if (treeKey.empty() || key.empty())
-                continue;
-
-            if (key[0] == treeKey[0]) {
+        for (auto& [treeKey, subTree] : currentTree->children) {
+            if (!treeKey.empty() && key[0] == treeKey[0]) {
                 size_t prefixLen = 0;
-                while (prefixLen < std::min(treeKey.size(), key.size()) &&
-                       treeKey[prefixLen] == key[prefixLen]) {
-                    prefixLen++;
+                for (; prefixLen < min(treeKey.size(), key.size()); ++prefixLen) {
+                    if (treeKey[prefixLen] != key[prefixLen])
+                        break;
                 }
 
+                // If full prefix of existing key matches
                 if (prefixLen == treeKey.size()) {
-                    // matched full treeKey, go deeper
-                    current = &node;
-                    if (prefixLen < key.size())
-                        key = key.substr(prefixLen);
-                    else
-                        key.clear();
-                    found = true;
+                    if (subTree->children.empty())
+                        subTree->children[""] = make_shared<Node>();
+
+                    currentTree = subTree;
+                    key = key.substr(prefixLen);
+                    matched = true;
                     break;
                 }
             }
         }
 
-        if (!found) break;
+        if (!matched)
+            break;
     }
 
-    // Step 2: insert new branch
-    for (auto it = current->children.begin(); it != current->children.end(); ++it) {
-        const std::string& treeKey = it->first;
-        if (treeKey.empty() || key.empty())
-            continue;
+    // Now try to insert or split
+    for (auto it = currentTree->children.begin(); it != currentTree->children.end(); ++it) {
+        const string& treeKey = it->first;
 
-        if (key[0] == treeKey[0]) {
+        if (!treeKey.empty() && key[0] == treeKey[0]) {
             size_t prefixLen = 0;
-            while (prefixLen < std::min(treeKey.size(), key.size()) &&
-                   treeKey[prefixLen] == key[prefixLen]) {
-                prefixLen++;
+            for (; prefixLen < min(treeKey.size(), key.size()); ++prefixLen) {
+                if (treeKey[prefixLen] != key[prefixLen])
+                    break;
             }
 
             if (prefixLen == treeKey.size()) {
-                std::string suffix = (prefixLen < key.size()) ? key.substr(prefixLen) : "";
-                if (!suffix.empty())
-                    it->second.children[suffix] = Node{};
+                it->second->children[key.substr(prefixLen)] = make_shared<Node>();
             } else {
-                // Split branch
-                Node oldSubTree = it->second;
-                current->children.erase(treeKey);
+                // Copy the existing node and remove safely
+                auto subKeys = it->second;
+                string oldKey = treeKey;
+                string branch = oldKey.substr(0, prefixLen);
+                string a = oldKey.substr(prefixLen);
+                string b = key.substr(prefixLen);
 
-                std::string branch = treeKey.substr(0, prefixLen);
-                std::string a = (prefixLen < treeKey.size()) ? treeKey.substr(prefixLen) : "";
-                std::string b = (prefixLen < key.size()) ? key.substr(prefixLen) : "";
+                currentTree->children.erase(oldKey); // safe erase using key
 
-                Node newNode;
-                if (!a.empty()) newNode.children[a] = oldSubTree;
-                if (!b.empty()) newNode.children[b] = Node{};
+                auto newBranch = make_shared<Node>();
+                newBranch->children[a] = subKeys;
+                newBranch->children[b] = make_shared<Node>();
 
-                current->children[branch] = newNode;
+                currentTree->children[branch] = newBranch;
             }
             return;
         }
     }
 
-    current->children[key] = Node{};
+    // No shared prefix — simple insertion
+    currentTree->children[key] = make_shared<Node>();
 }
 
-// Pretty print tree (recursive)
-void printTree(const Node& node, int depth = 0) {
-    for (const auto& [k, child] : node.children) {
-        std::cout << std::string(depth * 2, ' ') << "- " << k << '\n';
-        printTree(child, depth + 1);
+void printTree(const shared_ptr<Node>& node, const string& prefix = "") {
+    for (const auto& [k, v] : node->children) {
+        cout << prefix << (k.empty() ? "\"\"" : k) << "\n";
+        printTree(v, prefix + "  ");
     }
 }
 
 int main() {
-    Node root;
+    addToTree(tree, "apple");
+    addToTree(tree, "app");
+    addToTree(tree, "bat");
+    addToTree(tree, "bar");
 
-    addToTree(root, "apple");
-    addToTree(root, "app");
-    addToTree(root, "apply");
-    addToTree(root, "banana");
-    addToTree(root, "band");
-    addToTree(root, "bat");
-
-    printTree(root);
+    cout << "Tree structure:\n";
+    printTree(tree);
     return 0;
 }
