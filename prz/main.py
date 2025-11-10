@@ -3,9 +3,7 @@ import time
 
 start = time.time()
 
-keyPresses = 0
-buffer = ""
-lastVisit = ""
+
 tree: dict = {}
 
 
@@ -63,6 +61,9 @@ def addToTree(key: str):
 
     currentTree[key] = ""
 
+keyPresses = 0
+buffer = ""
+lastVisit = ""
 
 def visitWebpage(name):
     global lastVisit

@@ -3,13 +3,113 @@
 #include <unordered_map>
 #include <memory>
 #include <algorithm>
+#include <iostream>
+#include <unordered_map>
+#include <list>
+#include <utility>
+#include <string>
+#include <iostream>
+#include <unordered_map>
+#include <list>
+#include <utility>
+#include <memory>
+#include <string>
 using namespace std;
 
-struct Node {
-    unordered_map<string, shared_ptr<Node>> children;
+
+template<typename K, typename V>
+class OrderedUnorderedMap {
+private:
+    using Pair = std::pair<const K, V>;
+    std::list<Pair> entries;
+    std::unordered_map<K, typename std::list<Pair>::iterator> index;
+
+public:
+    // Typedefs for iterator compatibility
+    using iterator = typename std::list<Pair>::iterator;
+    using const_iterator = typename std::list<Pair>::const_iterator;
+
+    OrderedUnorderedMap() = default;
+
+    // Access or insert element
+    V& operator[](const K& key) {
+        auto it = index.find(key);
+        if (it != index.end()) {
+            return it->second->second;
+        }
+        entries.emplace_back(key, V{});
+        auto listIt = std::prev(entries.end());
+        index[key] = listIt;
+        return listIt->second;
+    }
+
+    // Insert element if not exists
+    std::pair<iterator, bool> insert(const Pair& p) {
+        auto it = index.find(p.first);
+        if (it != index.end()) {
+            return {it->second, false};
+        }
+        entries.push_back(p);
+        auto listIt = std::prev(entries.end());
+        index[p.first] = listIt;
+        return {listIt, true};
+    }
+
+    // Find element
+    iterator find(const K& key) {
+        auto it = index.find(key);
+        return it != index.end() ? it->second : entries.end();
+    }
+
+    const_iterator find(const K& key) const {
+        auto it = index.find(key);
+        return it != index.end() ? it->second : entries.end();
+    }
+
+    // Erase by key
+    size_t erase(const K& key) {
+        auto it = index.find(key);
+        if (it != index.end()) {
+            entries.erase(it->second);
+            index.erase(it);
+            return 1;
+        }
+        return 0;
+    }
+
+    // Iterators
+    iterator begin() { return entries.begin(); }
+    iterator end() { return entries.end(); }
+    const_iterator begin() const { return entries.begin(); }
+    const_iterator end() const { return entries.end(); }
+    const_iterator cbegin() const { return entries.cbegin(); }
+    const_iterator cend() const { return entries.cend(); }
+
+    // Size
+    size_t size() const { return entries.size(); }
+    bool empty() const { return entries.empty(); }
+
+    // Clear
+    void clear() {
+        entries.clear();
+        index.clear();
+    }
+
+    // Check if key exists
+    bool contains(const K& key) const {
+        return index.find(key) != index.end();
+    }
 };
 
+struct Node {
+    OrderedUnorderedMap<string, shared_ptr<Node>> children;
+};
+
+// globals
 shared_ptr<Node> tree = make_shared<Node>();
+long long keyPresses;
+std::string buffer;
+std::string lastVisit;
 
 void addToTree(shared_ptr<Node> currentTree, string key) {
     while (true) {
@@ -84,13 +184,90 @@ void printTree(const shared_ptr<Node>& node, const string& prefix = "") {
     }
 }
 
-int main() {
-    addToTree(tree, "apple");
-    addToTree(tree, "app");
-    addToTree(tree, "bat");
-    addToTree(tree, "bar");
+void visitWebpage(const string& name) {
+    // compute length of common prefix
+    size_t prefixLen = 0;
+    for (; prefixLen < min(name.size(), lastVisit.size()); ++prefixLen) {
+        if (name[prefixLen] != lastVisit[prefixLen]) {
+            break;
+        }
+    }
 
-    cout << "Tree structure:\n";
-    printTree(tree);
+    // compute tabLen
+    double tabLen = 1 + static_cast<double>(lastVisit.size() - prefixLen + name.size() - prefixLen);
+
+    if (lastVisit.empty() || prefixLen == 0) {
+        tabLen = 1e10; // like Python's 10e10
+    }
+
+    long long keys = static_cast<long long>(min(tabLen, static_cast<double>(name.size()))) + 1;
+    keyPresses += keys;
+
+    // Build buffer
+    if (tabLen <= static_cast<double>(name.size())) {
+        buffer += "T";
+        buffer.append(lastVisit.size() - prefixLen, 'B'); // "B" * (...)
+        buffer += name.substr(prefixLen);
+        buffer += "E";
+    } else {
+        buffer += name + "E";
+    }
+
+    // Update lastVisit
+    lastVisit = name;
+}
+
+void visitTree(const string& prefix, const shared_ptr<Node>& currentTree) {
+    for (const auto& [key, item] : currentTree->children) {
+        // Empty string means this is a terminal node ("": "")
+        if (item->children.empty()) {
+            visitWebpage(prefix + key);
+            continue;
+        }
+
+        // Recursively visit subtrees
+        visitTree(prefix + key, item);
+    }
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int n;
+    cin >> n;
+    
+    vector<string> keywords;
+    keywords.reserve(n);
+
+    string key;
+    getline(cin, key); // consume leftover newline after the integer
+
+    for (int i = 0; i < n; ++i) {
+        if (!getline(cin, key)) break;
+        if (!key.empty())
+            keywords.push_back(key);
+    }
+
+    // Sort by length
+    sort(keywords.begin(), keywords.end(),
+         [](const string& a, const string& b) { return a.size() < b.size(); });
+
+    // Initialize tree with first keyword
+    tree->children[keywords[0]] = make_shared<Node>();
+
+    // Build the tree
+    for (size_t i = 1; i < keywords.size(); ++i) {
+        addToTree(tree, keywords[i]);
+    }
+
+    // Output structure (for debug)
+    // cout << "Tree structure:\n";
+    // printTree(tree);
+
+    visitTree("", tree);
+
+    cout << buffer.size() << "\n" << buffer << "\n";
+
     return 0;
 }
