@@ -1,49 +1,177 @@
-from itertools import permutations
 import sys
 
+from numpy import long
 
 stdin = sys.stdin.read()
 data = stdin.split("\n")
-websites = data[1:]
-if websites[-1] == "":
-    websites = websites[:-1]
+
+keywords = data[1:]
+
+if keywords[-1] == "":
+    keywords = keywords[:-1]
+
+# keywords = [
+#     "aaaaba",
+#     "aaaaczzz",
+#     "aaaadb",
+# ]  # "zada", "zawe", "zawd", "zapi"]
+
+tree: dict = {keywords[0]: ""}
+
+numMoves = 0
+buffer = ""
 
 
-print(list(permutations(websites)))
+def addToTree(key):
+    global tree
 
+    currentTree = tree
+    running = True
+    while running:
+        for treeKey in currentTree:
+            if len(treeKey) > 0 and key[0] == treeKey[0]:
+                prefixLen = 0
+                for prefixLen in range(min(len(treeKey), len(key))):
+                    if treeKey[prefixLen] != key[prefixLen]:
+                        break
+                else:
+                    prefixLen += 1
 
-def calculateLen(order):
-    last = ""
-    keystrokes = 0
+                if prefixLen == len(treeKey):
+                    # matched entire keyword
+                    if currentTree[treeKey] == "":
+                        currentTree[treeKey] = {"": ""}
 
-    for website in order:
-        prefixLen = 0
-        for prefixLen in range(min(len(website), len(last))):
-            if website[prefixLen] != last[prefixLen]:
-                break
+                        # break # fix tree
+                    currentTree = currentTree[treeKey]
+                    key = key[prefixLen:]
+                    break
         else:
-            prefixLen += 1
+            break
+        # if "" in currentTree:
+        #     print('breaking')
+        #     break
+    for treeKey in currentTree:
+        # find if there is a key that start with the same letter
+        if len(treeKey) > 0 and key[0] == treeKey[0]:
+            # check how many letters match
+            prefixLen = 0
+            for prefixLen in range(min(len(treeKey), len(key))):
+                if treeKey[prefixLen] != key[prefixLen]:
+                    break
+            else:
+                prefixLen += 1
+            # print('matched prefix', prefixLen, key, treeKey, len(treeKey))
+            if prefixLen == len(treeKey):
+                # TODO
+                currentTree[treeKey][key[prefixLen:]] = ""
+            else:
+                subKeys = currentTree[treeKey]
+                del currentTree[treeKey]
+                branch = treeKey[:prefixLen]
+                a = treeKey[prefixLen:]
+                b = key[prefixLen:]
+                newDat = {a: subKeys, b: ""}
 
-        tabLen = 1 + len(last) - prefixLen + len(website) - prefixLen
+                currentTree[branch] = newDat
 
-        if len(last) == 0 or prefixLen == 0:
-            tabLen = 10e10
+            return
 
-        keys = min(tabLen, len(website)) + 1
-
-        keystrokes += keys
-        last = website
-
-    return keystrokes
+    currentTree[key] = ""
 
 
-minOrder = ()
-minLen = 10e10
+# building the tree
+for key in keywords[1:]:
+    addToTree(key)
 
-for order in permutations(websites):
-    l = calculateLen(order)
-    if l < minLen:
-        minLen = l
-        minOrder = order
 
-print("minorder:", minOrder, "with len", minLen)
+lastVisit = ""
+
+
+def visitWebpage(name):
+    global lastVisit
+    global numMoves
+    global buffer
+
+    prefixLen = 0
+    for prefixLen in range(min(len(name), len(lastVisit))):
+        if name[prefixLen] != lastVisit[prefixLen]:
+            break
+    else:
+        prefixLen += 1
+
+    # press tab
+    # clear out to prefix
+    # type remaining page name
+    tabLen = 1 + len(lastVisit) - prefixLen + len(name) - prefixLen
+
+    if len(lastVisit) == 0 or prefixLen == 0:
+        tabLen = 10e10
+
+    keys = min(tabLen, len(name)) + 1
+
+    numMoves += keys
+
+    # print("Visiting", name)
+
+    if tabLen <= len(name):
+        buffer += "T" + "B" * (len(lastVisit) - prefixLen) + name[prefixLen:] + "E"
+    else:
+        buffer += name + "E"
+
+    # print(
+    #     "visit: matched prefix of",
+    #     prefixLen,
+    #     "tab:",
+    #     tabLen,
+    #     "notab:",
+    #     len(name),
+    #     "forpage",
+    #     name,
+    # )
+
+    # print("best version", keys)
+
+    lastVisit = name
+
+
+def maxLen(string):
+    # print("called with", string)
+    l = 0
+    for item in keywords:
+        if item.startswith(string):
+            l = max(l, len(item))
+
+    return l
+
+
+# accually visiting keys:
+def visitTree(prefix, currentTree, first=False):
+
+    sortedKeys = sorted(currentTree.keys(), key=lambda x: maxLen(prefix + x))
+    # print("sortedkeys:", sortedKeys)
+    # print("Sorting tree", currentTree.keys())
+    # print("Sorted:", sortedKeys, "longest key:", longestKey)
+
+    for key in sortedKeys:
+        if type(currentTree[key]) == str:
+            visitWebpage(prefix + key)
+            continue
+        # print("visiting", prefix, key)
+        visitTree(prefix + key, currentTree[key])
+
+
+visitTree("", tree, True)
+
+# decision tree:
+# aaaa:
+#  -> ba
+#  -> db
+#  -> czzzz
+
+
+print(len(buffer))
+print(buffer)
+
+
+# print(tree)
