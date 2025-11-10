@@ -9,12 +9,12 @@ lastVisit = ""
 tree: dict = {}
 
 
-def addToTree(key):
+def addToTree(key: str):
     global tree
 
     currentTree = tree
-    running = True
-    while running:
+    
+    while True:
         for treeKey in currentTree:
             if len(treeKey) > 0 and key[0] == treeKey[0]:
                 prefixLen = 0
@@ -115,6 +115,7 @@ def main():
 
     keywords = data[1:]
 
+    # remove last element if empty
     if keywords[-1] == "":
         keywords = keywords[:-1]
 
