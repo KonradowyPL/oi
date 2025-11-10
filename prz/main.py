@@ -1,6 +1,7 @@
 import sys
+import time
 
-from numpy import long
+start = time.time()
 
 stdin = sys.stdin.read()
 data = stdin.split("\n")
@@ -9,6 +10,10 @@ keywords = data[1:]
 
 if keywords[-1] == "":
     keywords = keywords[:-1]
+
+keywords.sort(key=len)
+
+print(f"Reached parse at {round(time.time() - start, 4)}!", file=sys.stderr)
 
 # keywords = [
 #     "aaaaba",
@@ -84,6 +89,7 @@ def addToTree(key):
 for key in keywords[1:]:
     addToTree(key)
 
+print(f"Reached build at {round(time.time() - start, 4)}!", file=sys.stderr)
 
 lastVisit = ""
 
@@ -146,22 +152,18 @@ def maxLen(string):
 
 
 # accually visiting keys:
-def visitTree(prefix, currentTree, first=False):
-
-    sortedKeys = sorted(currentTree.keys(), key=lambda x: maxLen(prefix + x))
-    # print("sortedkeys:", sortedKeys)
-    # print("Sorting tree", currentTree.keys())
-    # print("Sorted:", sortedKeys, "longest key:", longestKey)
-
-    for key in sortedKeys:
-        if type(currentTree[key]) == str:
-            visitWebpage(prefix + key)
+def visitTree(prefix, currentTree):
+    for key, item in currentTree.items():
+        if type(item) == str:
+            visitWebpage(prefix + key + item)
             continue
-        # print("visiting", prefix, key)
-        visitTree(prefix + key, currentTree[key])
+
+        visitTree(prefix + key, item)
 
 
-visitTree("", tree, True)
+visitTree("", tree)
+
+print(f"Reached visit at {round(time.time() - start, 4)}!", file=sys.stderr)
 
 # decision tree:
 # aaaa:
@@ -173,5 +175,6 @@ visitTree("", tree, True)
 print(len(buffer))
 print(buffer)
 
+print(f"Reached print at {round(time.time() - start, 4)}!", file=sys.stderr)
 
 # print(tree)
