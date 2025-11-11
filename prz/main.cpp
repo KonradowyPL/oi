@@ -10,7 +10,7 @@ using namespace std;
 
 struct Node {
     unordered_map<string, shared_ptr<Node>> children;
-    int max_suffix_len;
+    size_t max_suffix_len;
 };
 
 shared_ptr<Node> tree = make_shared<Node>();
@@ -21,9 +21,8 @@ inline void addToTree(shared_ptr<Node> currentTree, const string& key) {
     string remaining = key;
 
     while (true) {
-        // cast sizes to int to match Node::max_suffix_len type
-        if (currentTree->max_suffix_len < static_cast<int>(remaining.size())) {
-            currentTree->max_suffix_len = static_cast<int>(remaining.size());
+        if (currentTree->max_suffix_len < remaining.size()) {
+            currentTree->max_suffix_len = remaining.size();
         } 
 
         bool matched = false;
@@ -46,63 +45,57 @@ inline void addToTree(shared_ptr<Node> currentTree, const string& key) {
         if (!matched) break;
     }
 
-    if (currentTree->max_suffix_len < static_cast<int>(remaining.size())) {
-        currentTree->max_suffix_len = static_cast<int>(remaining.size());
+    if (currentTree->max_suffix_len < remaining.size()) {
+        currentTree->max_suffix_len = remaining.size();
     } 
 
     for (auto it = currentTree->children.begin(); it != currentTree->children.end(); ++it) {
-        // find if there is a key that starts with the samme prefix
         const string& treeKey = it->first;
         if (!treeKey.empty() && !remaining.empty() && remaining[0] == treeKey[0]) {
             size_t prefixLen = 0;
-            // check how many letters match
             for (; prefixLen < min(treeKey.size(), remaining.size()); ++prefixLen)
                 if (treeKey[prefixLen] != remaining[prefixLen]) break;
 
             if (prefixLen == treeKey.size()) {
-                // insert remainder as child of existing node
+                // full match, attach remainder
                 string suffix = remaining.substr(prefixLen);
                 it->second->children[suffix] = make_shared<Node>();
 
-                // update that new child's max_suffix_len (it's a leaf -> 0, but keep consistent)
-                if (it->second->max_suffix_len < static_cast<int>(suffix.size())) {
-                    it->second->max_suffix_len = static_cast<int>(suffix.size());
+                if (it->second->max_suffix_len < suffix.size()) {
+                    it->second->max_suffix_len = suffix.size();
                 }
             } else {
-                // partial match -> split node
+                // partial match — split node
                 auto oldNode = it->second;
                 string branch = treeKey.substr(0, prefixLen);
                 string a = treeKey.substr(prefixLen);
                 string b = remaining.substr(prefixLen);
 
-                // erase the old mapping (erase by key)
                 currentTree->children.erase(treeKey);
 
                 auto newNode = make_shared<Node>();
                 newNode->children[a] = oldNode;
                 newNode->children[b] = make_shared<Node>();
 
-                // newNode must reflect the deepest possible suffix reachable below it.
-                // old branch contributes oldNode->max_suffix_len + a.size()
-                // new branch contributes b.size()
-                int oldBranchDepth = oldNode->max_suffix_len + static_cast<int>(a.size());
-                int newBranchDepth = static_cast<int>(b.size());
-                newNode->max_suffix_len = std::max(oldBranchDepth, newBranchDepth);
+                // Correct max_suffix_len propagation
+                size_t oldBranchDepth = oldNode->max_suffix_len + a.size();
+                size_t newBranchDepth = b.size();
+                newNode->max_suffix_len = max(oldBranchDepth, newBranchDepth);
 
                 currentTree->children[branch] = newNode;
-
-                return;
             }
             return;
         }
     }
 
+    // No match, insert new leaf
     currentTree->children[remaining] = make_shared<Node>();
 
-    if (currentTree->max_suffix_len < static_cast<int>(remaining.size())) {
-        currentTree->max_suffix_len = static_cast<int>(remaining.size());
+    if (currentTree->max_suffix_len < remaining.size()) {
+        currentTree->max_suffix_len = remaining.size();
     } 
 }
+
 
 
 
