@@ -5,12 +5,14 @@ import sys
 import time
 from natsort import natsorted
 
-dir = './'
-# dir = './testy_dos'
-# dir = './testy_han'
-dir = './testy1'
+# dir = './'
+# dir = './testy_dos/'
+# dir = './testy_han/'
+# dir = './testy/'
+dir = './testy1/in/'
 
-files = os.listdir(f"{dir}/in")
+
+files = os.listdir(dir)
 files = natsorted(files)
 
 for file in files:
@@ -22,7 +24,7 @@ for file in files:
     print("Running test", fileName, end="")
     sys.stdout.flush()
 
-    fileData = open(f"{dir}/in/{fileName}.in").read()
+    fileData = open(dir + file).read()
 
     start = time.time()
     result = subprocess.run(
@@ -43,7 +45,7 @@ for file in files:
         break
 
     data = result.stdout.strip().split('\n')[0]
-    expected = open(f"{dir}/out/{fileName}.out").read().strip().split('\n')[0]
+    expected = open((dir + file).replace('in', 'out')).read().strip().split('\n')[0]
 
     if expected != data:
         print("Failed:")

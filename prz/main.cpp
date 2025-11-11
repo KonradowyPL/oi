@@ -48,6 +48,7 @@ public:
 
 struct Node {
     ordered_map<string, shared_ptr<Node>> children;
+    int max_suffix_len;
 };
 
 shared_ptr<Node> tree = make_shared<Node>();
@@ -58,6 +59,10 @@ inline void addToTree(shared_ptr<Node> currentTree, const string& key) {
     string remaining = key;
 
     while (true) {
+        if (currentTree->max_suffix_len < remaining.size()) {
+            currentTree->max_suffix_len = remaining.size();
+        } 
+
         bool matched = false;
         for (auto& [treeKey, child] : currentTree->children) {
             if (!treeKey.empty() && remaining[0] == treeKey[0]) {
