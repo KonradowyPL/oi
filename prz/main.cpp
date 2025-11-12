@@ -17,6 +17,7 @@ shared_ptr<Node> tree = make_shared<Node>();
 string buffer;
 string lastVisit;
 
+// adds string to tree
 inline void addToTree(shared_ptr<Node> currentTree, const string& key) {
     string remaining = key;
 
@@ -88,7 +89,7 @@ inline void addToTree(shared_ptr<Node> currentTree, const string& key) {
         }
     }
 
-    // No match, insert new leaf
+    // no match
     currentTree->children[remaining] = make_shared<Node>();
 
     if (currentTree->max_suffix_len < remaining.size()) {
@@ -125,59 +126,24 @@ inline void visitWebpage(const string& name) {
 }
 
 void visitTree(const string& prefix, const shared_ptr<Node>& node) {
-    // Copy children into a sortable container
     vector<pair<string, shared_ptr<Node>>> sorted_children(
         node->children.begin(), node->children.end());
-
-    // Sort by (key length + max_suffix_len), descending
+    
+    // sort by len
     sort(sorted_children.begin(), sorted_children.end(),
          [](const auto& a, const auto& b) {
-             int scoreA = static_cast<int>(a.first.size()) + a.second->max_suffix_len;
-             int scoreB = static_cast<int>(b.first.size()) + b.second->max_suffix_len;
-             return scoreA < scoreB; // descending order
+             size_t scoreA = a.first.size() + a.second->max_suffix_len;
+             size_t scoreB = b.first.size() + b.second->max_suffix_len;
+             return scoreA < scoreB;
          });
 
-    // Traverse in sorted order
+    // traverse tree
     for (const auto& [key, child] : sorted_children) {
         if (child->children.empty()) {
             visitWebpage(prefix + key);
         } else {
             visitTree(prefix + key, child);
         }
-    }
-}
-
-void printTree(const shared_ptr<Node>& node, const string& prefix = "", bool isLast = true) {
-    static const string branch = "│   ";
-    static const string tee = "├── ";
-    static const string corner = "└── ";
-
-    // Print this node (skip for root if desired)
-    if (!prefix.empty()) {
-        cout << prefix
-             << (isLast ? corner : tee)
-             << "(max=" << node->max_suffix_len << ")\n";
-    } else {
-        cout << "(root, max=" << node->max_suffix_len << ")\n";
-    }
-
-    // Collect and sort children by max_suffix_len (descending)
-    vector<pair<string, shared_ptr<Node>>> sorted_children(
-        node->children.begin(), node->children.end());
-    sort(sorted_children.begin(), sorted_children.end(),
-         [](const auto& a, const auto& b) {
-             return a.second->max_suffix_len > b.second->max_suffix_len;
-         });
-
-    // Recurse into children
-    for (size_t i = 0; i < sorted_children.size(); ++i) {
-        const auto& [key, child] = sorted_children[i];
-        bool lastChild = (i == sorted_children.size() - 1);
-
-        cout << prefix
-             << (isLast ? "    " : branch)
-             << key << " → ";
-        printTree(child, prefix + (isLast ? "    " : branch), lastChild);
     }
 }
 
@@ -191,10 +157,6 @@ int main() {
 
     vector<string> keywords(n);
     for (long i = 0; i < n; ++i) getline(cin, keywords[i]);
-
-    // sort elements by len
-    // sort(keywords.begin(), keywords.end(),
-    //      [](const string& a, const string& b) { return a.size() < b.size(); });
     
     // build tree
     tree->children[keywords[0]] = make_shared<Node>();
