@@ -22,123 +22,122 @@ inline void addToTree(shared_ptr<Node> currentTree, const string& key) {
     string remaining = key;
 
     while (true) {
-        if (currentTree->max_suffix_len < remaining.size()) {
-            currentTree->max_suffix_len = remaining.size();
-        } 
-
+        // update max_suffix_len
+        currentTree->max_suffix_len = max(currentTree->max_suffix_len, remaining.size());
+    
         bool matched = false;
+        
+        // loop over all keys recursively
         for (auto& [treeKey, child] : currentTree->children) {
-            if (!treeKey.empty() && !remaining.empty() && remaining[0] == treeKey[0]) {
-                size_t prefixLen = 0;
-                for (; prefixLen < min(treeKey.size(), remaining.size()); ++prefixLen)
-                    if (treeKey[prefixLen] != remaining[prefixLen]) break;
-
-                if (prefixLen == treeKey.size()) {
-                    // matched entire keyword
-                    if (child->children.empty()) child->children[""] = make_shared<Node>();
-                    currentTree = child;
-                    remaining = remaining.substr(prefixLen);
-                    matched = true;
-                    break;
-                }
+            if (treeKey.empty() || remaining.empty() || remaining[0] != treeKey[0])
+                continue;
+    
+            // common prefix
+            size_t prefixLen = mismatch(
+                treeKey.begin(), treeKey.end(),
+                remaining.begin(), remaining.end()
+            ).first - treeKey.begin();
+    
+            if (prefixLen == treeKey.size()) {
+                // entire key matched
+                if (child->children.empty()) child->children[""] = make_shared<Node>();
+    
+                // move deeper
+                currentTree = child;
+                remaining.erase(0, prefixLen);
+                matched = true;
+                break;
             }
         }
+    
         if (!matched) break;
     }
+    
 
-    if (currentTree->max_suffix_len < remaining.size()) {
-        currentTree->max_suffix_len = remaining.size();
-    } 
+    currentTree->max_suffix_len = max(currentTree->max_suffix_len, remaining.size());
 
-    for (auto it = currentTree->children.begin(); it != currentTree->children.end(); ++it) {
+    // loop over all keys
+    for (auto it = currentTree->children.begin(); it != currentTree->children.end(); it++) {
         const string& treeKey = it->first;
-        if (!treeKey.empty() && !remaining.empty() && remaining[0] == treeKey[0]) {
-            size_t prefixLen = 0;
-            for (; prefixLen < min(treeKey.size(), remaining.size()); ++prefixLen)
-                if (treeKey[prefixLen] != remaining[prefixLen]) break;
-
-            if (prefixLen == treeKey.size()) {
-                // full match, attach remainder
-                string suffix = remaining.substr(prefixLen);
-                it->second->children[suffix] = make_shared<Node>();
-
-                if (it->second->max_suffix_len < suffix.size()) {
-                    it->second->max_suffix_len = suffix.size();
-                }
-            } else {
-                // partial match — split node
-                auto oldNode = it->second;
-                string branch = treeKey.substr(0, prefixLen);
-                string a = treeKey.substr(prefixLen);
-                string b = remaining.substr(prefixLen);
-
-                currentTree->children.erase(treeKey);
-
-                auto newNode = make_shared<Node>();
-                newNode->children[a] = oldNode;
-                newNode->children[b] = make_shared<Node>();
-
-                // Correct max_suffix_len propagation
-                size_t oldBranchDepth = oldNode->max_suffix_len + a.size();
-                size_t newBranchDepth = b.size();
-                newNode->max_suffix_len = max(oldBranchDepth, newBranchDepth);
-
-                currentTree->children[branch] = newNode;
-            }
-            return;
+        if (treeKey.empty() || remaining.empty() || remaining[0] != treeKey[0])
+            continue;
+    
+        // common prefix
+        size_t prefixLen = mismatch(
+            treeKey.begin(), treeKey.end(),
+            remaining.begin(), remaining.end()
+        ).first - treeKey.begin();
+    
+        auto& child = it->second;
+    
+        if (prefixLen == treeKey.size()) {
+            // full match: attach remainder
+            string suffix = remaining.substr(prefixLen);
+            child->children[suffix] = make_shared<Node>();
+            child->max_suffix_len = max(child->max_suffix_len, suffix.size());
+        } else {
+            // partial match: split existing node
+            auto oldNode = move(child);
+            string branch = treeKey.substr(0, prefixLen);
+            string a = treeKey.substr(prefixLen);
+            string b = remaining.substr(prefixLen);
+    
+            auto newNode = make_shared<Node>();
+            newNode->children[a] = move(oldNode);
+            newNode->children[b] = make_shared<Node>();
+    
+            newNode->max_suffix_len = max(newNode->children[a]->max_suffix_len + a.size(), b.size());
+    
+            currentTree->children.erase(it);
+            currentTree->children[branch] = move(newNode);
         }
+    
+        return; // match found
     }
 
     // no match
     currentTree->children[remaining] = make_shared<Node>();
-
-    if (currentTree->max_suffix_len < remaining.size()) {
-        currentTree->max_suffix_len = remaining.size();
-    } 
+    currentTree->max_suffix_len = max(currentTree->max_suffix_len, remaining.size());
 }
 
 
 
 
 inline void visitWebpage(const string& name) {
-    size_t prefixLen = 0;
-    // how many characters both strings have in common
-    while (prefixLen < min(name.size(), lastVisit.size()) && name[prefixLen] == lastVisit[prefixLen])
-        ++prefixLen;
-
+    // common prefix
+    size_t prefixLen = mismatch(
+        name.begin(), name.end(),
+        lastVisit.begin(), lastVisit.end()
+    ).first - name.begin();
 
     // press tab
     // clear out to prefix
     // type remaining page name
-    double tabLen = lastVisit.empty() || prefixLen == 0 ? 1e10
-        : 1 + (lastVisit.size() - prefixLen + name.size() - prefixLen);
-
-    if (tabLen <= name.size()) {
+    if (!lastVisit.empty() && prefixLen && lastVisit.size() < prefixLen * 2) {
         buffer += "T";
         buffer.append(lastVisit.size() - prefixLen, 'B');
         buffer += name.substr(prefixLen);
-        buffer += "E";
     } else {
-        buffer += name + "E";
+        buffer += name;
     }
-
+    
+    buffer += "E";
     lastVisit = name;
 }
 
 void visitTree(const string& prefix, const shared_ptr<Node>& node) {
-    vector<pair<string, shared_ptr<Node>>> sorted_children(
+    vector<pair<string, shared_ptr<Node>>> sortedChildren(
         node->children.begin(), node->children.end());
     
     // sort by len
-    sort(sorted_children.begin(), sorted_children.end(),
-         [](const auto& a, const auto& b) {
-             size_t scoreA = a.first.size() + a.second->max_suffix_len;
-             size_t scoreB = b.first.size() + b.second->max_suffix_len;
-             return scoreA < scoreB;
-         });
+    sort(sortedChildren.begin(), sortedChildren.end(),
+    [](const auto& a, const auto& b) {
+        return (a.first.size() + a.second->max_suffix_len) <
+               (b.first.size() + b.second->max_suffix_len);
+    });
 
     // traverse tree
-    for (const auto& [key, child] : sorted_children) {
+    for (const auto& [key, child] : sortedChildren) {
         if (child->children.empty()) {
             visitWebpage(prefix + key);
         } else {
@@ -151,16 +150,16 @@ int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    long n;
-    cin >> n;
+    long lines;
+    cin >> lines;
     cin.ignore();
 
-    vector<string> keywords(n);
-    for (long i = 0; i < n; ++i) getline(cin, keywords[i]);
+    vector<string> keywords(lines);
+    for (long i = 0; i < lines; i++) getline(cin, keywords[i]);
     
     // build tree
     tree->children[keywords[0]] = make_shared<Node>();
-    for (size_t i = 1; i < keywords.size(); ++i) addToTree(tree, keywords[i]);
+    for (size_t i = 1; i < keywords.size(); i++) addToTree(tree, keywords[i]);
 
     // visit
     visitTree("", tree);
