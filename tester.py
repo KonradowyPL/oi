@@ -5,11 +5,11 @@ import sys
 import time
 from natsort import natsorted
 
-# dir = './'
+dir = './in/'
 # dir = './testy_dos/'
 # dir = './testy_han/'
 # dir = './testy/'
-dir = './testy1/in/'
+# dir = './testy1/in/'
 
 
 files = os.listdir(dir)
