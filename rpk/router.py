@@ -24,6 +24,16 @@ def doMove(grid, start, end, allowDiagonals=False):
     assert abs(start[0] - end[0]) + abs(start[1] - end[1]) == 1 or (
         allowDiagonals and abs(start[0] - end[0]) + abs(start[1] - end[1]) == 2
     ), "Illegal diagonal move"
+    assert (
+        start[0] >= 0
+        and start[0] < len(grid)
+        and start[1] >= 0
+        and start[1] < len(grid)
+    ), "Illegal start pos"
+    assert (
+        end[0] >= 0 and end[0] < len(grid) and end[1] >= 0 and end[1] < len(grid)
+    ), "Illegal end pos"
+
     grid[end[0]][end[1]] = grid[start[0]][start[1]]
     grid[start[0]][start[1]] = 0
     print(str(grid).replace("], ", "],\n "))
@@ -32,6 +42,8 @@ def doMove(grid, start, end, allowDiagonals=False):
 def movePiece(grid, start, end, blank):
     if start == end:
         return
+
+    print("Called", start, end, blank)
 
     piece = start
 
@@ -59,16 +71,30 @@ def movePiece(grid, start, end, blank):
         print("piece", piece)
         print("blank", blank)
 
-        # TODO: Implement remaining x-movement
-        for x in range(piece[1], end[1], directionX):
-            raise NotImplementedError
+        sideY = piece[0] - (1 if piece[0] == len(grid) - 1 else -1)
 
+        # x loop
+        for x in range(piece[1], end[1], directionX):
+
+            # collapse tunnel
+            doMove(grid, (sideY, x - directionX), (piece[0], x - directionX))
+
+            # reshuffle
+            doMove(grid, (sideY, x), (sideY, x - directionX))
+            doMove(grid, (sideY, x + directionX), (sideY, x))
+            doMove(grid, (piece[0], x + directionX), (sideY, x + directionX))
+
+            # move piece into next column
+            doMove(grid, (piece[0], x), (piece[0], x + directionX))
+
+        piece = (start[0], end[1])
+        blank = (start[0], end[1] - directionX)
+    
     # y movement
     if piece[0] != end[0]:
         directionY = sign(end[0] - piece[0])
-
         # move blank in front of piece
-        blankGoal = (blank[0] + directionY, piece[1])
+        blankGoal = (piece[0] + directionY, piece[1])
         moveBlank(grid, blank, blankGoal, yFirst=True)
         blank = blankGoal
 
@@ -80,7 +106,7 @@ def movePiece(grid, start, end, blank):
 
         # y loop
         for y in range(piece[0], end[0], directionY):
-            
+
             # collapse tunnel
             doMove(grid, (y - directionY, sideX), (y - directionY, piece[1]))
 
@@ -91,6 +117,7 @@ def movePiece(grid, start, end, blank):
 
             # move piece into next row
             doMove(grid, (y, piece[1]), (y + directionY, piece[1]))
+
 
 def moveBlank(grid, start, end, yFirst=False):
     if grid[start[0]][start[1]] != 0:
