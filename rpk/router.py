@@ -11,30 +11,112 @@ def findTile(grid, tile) -> tuple[int, int]:
     raise RuntimeError
 
 
-def sign(n:int):
+def sign(n: int):
     if n < 0:
         return -1
     return 1
 
-def doMove(grid, start, end):
-    print(f"Moving from={start} to={end}")
+
+def doMove(grid, start, end, allowDiagonals=False):
+    print(f"doMove from={start} to={end}")
     assert not grid[end[0]][end[1]], "Attempt to move to a non-empty tile"
-    assert abs(start[0] - end[0]) < 2 and abs(start[1] - end[1]) < 2, "Illegal move"
+    assert abs(start[0] - end[0]) == 1 or abs(start[1] - end[1]) == 1, "Illegal move"
+    assert abs(start[0] - end[0]) + abs(start[1] - end[1]) == 1 or (
+        allowDiagonals and abs(start[0] - end[0]) + abs(start[1] - end[1]) == 2
+    ), "Illegal diagonal move"
     grid[end[0]][end[1]] = grid[start[0]][start[1]]
     grid[start[0]][start[1]] = 0
     print(str(grid).replace("], ", "],\n "))
 
-def moveBlank(grid, start, end):
+
+def movePiece(grid, start, end, blank):
+    if start == end:
+        return
+
+    piece = start
+
+    # 1: move blank to piece
+    # if start[1] == end[1]:
+    # Case 1: x pos of start and end matches
+    # 2: move piece to the correct location
+
+    # x pos of start and end doesen't match
+    if start[1] != end[1]:
+        blankGoal = (start[0], start[1] + sign(end[1] - start[1]))
+        # Edge case: y pos of blank is the same as start
+        if start[0] == blank[0]:
+            # make sure not to go off grid
+            preGoal = (
+                (blank[0] - 1, blank[1])
+                if blank[0] == len(grid) - 1
+                else (blank[0] + 1, blank[1])
+            )
+            print("Pregoal is", preGoal)
+            moveBlank(grid, blank, preGoal)
+            blank = preGoal
+        print("Going to blankGoal", blankGoal)
+        moveBlank(grid, blank, blankGoal)
+
+        doMove(grid, start, blankGoal)
+        piece = blankGoal
+        blank = start
+
+        print("piece", piece)
+        print("blank", blank)
+
+        for x in range(piece[1], end[1], sign(end[1] - piece[1])):
+            # TODO: coppy from y loop whith indexes replaced
+            raise NotImplementedError
+
+    # go to the correct y
+    if start[0] != end[0]:
+        blankGoal = (blank[0] + sign(end[0] - blank[0]), piece[1])
+        moveBlank(grid, blank, blankGoal, yFirst=True)
+        blank = blankGoal
+
+        doMove(grid, piece, blank)
+        piece, blank = blank, piece
+
+        for y in range(piece[0], end[0], sign(end[0] - piece[0])):
+            x = piece[1] - (1 if piece[1] == len(grid) - 1 else -1)
+
+            doMove(grid, (blank[0], x), blank)  # collapse
+            doMove(grid, (blank[0] + sign(end[0] - start[0]), x), (blank[0], x)) # reshuffle 1
+            doMove(grid, (blank[0] + sign(end[0] - start[0]) * 2, x), (blank[0] + sign(end[0] - start[0]), x)) # reshuffle 1
+            doMove(grid, (blank[0] + sign(end[0] - start[0]) * 2, piece[1]),   (blank[0] + sign(end[0] - start[0]) * 2, x)) # to buffer
+            
+            doMove(grid, piece, (piece[0]+ sign(end[0] - start[0]), piece[1]))
+            blank = piece
+            piece = (piece[0]+ sign(end[0] - start[0]), piece[1])
+
+
+
+
+def moveBlank(grid, start, end, yFirst=False):
     if grid[start[0]][start[1]] != 0:
         raise RuntimeError
     if grid[end[0]][end[1]] == 0:
         return
-    
-    for x in range(start[1], end[1], sign(end[1] - start[1])):
-        doMove(grid, (start[0], x + sign(end[1] - start[1])), (start[0], x))
 
-    for y in range(start[0], end[0], sign(end[0] - start[0])):
-        doMove(grid, (y + sign(end[1] - start[1]), end[0]), (y, end[0]))
+    print(f"moveBlank from {start} to {end}")
+
+    dx = sign(end[1] - start[1])
+    dy = sign(end[0] - start[0])
+
+    if yFirst:
+        for y in range(start[0], end[0], dy):
+            doMove(grid, (y + dy, start[1]), (y, start[1]))
+
+        for x in range(start[1], end[1], dx):
+            doMove(grid, (end[0], x + dx), (end[0], x))
+
+    else:
+        for x in range(start[1], end[1], dx):
+            doMove(grid, (start[0], x + dx), (start[0], x))
+
+        for y in range(start[0], end[0], dy):
+            doMove(grid, (y + dy, end[1]), (y, end[1]))
+
 
 def solveRow(grid, end, allowDiagonals, y):
     print("Solving row", y)
