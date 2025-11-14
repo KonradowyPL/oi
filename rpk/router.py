@@ -11,12 +11,30 @@ def findTile(grid, tile) -> tuple[int, int]:
     raise RuntimeError
 
 
+def sign(n:int):
+    if n < 0:
+        return -1
+    return 1
+
 def doMove(grid, start, end):
     print(f"Moving from={start} to={end}")
+    assert not grid[end[0]][end[1]], "Attempt to move to a non-empty tile"
+    assert abs(start[0] - end[0]) < 2 and abs(start[1] - end[1]) < 2, "Illegal move"
     grid[end[0]][end[1]] = grid[start[0]][start[1]]
     grid[start[0]][start[1]] = 0
     print(str(grid).replace("], ", "],\n "))
 
+def moveBlank(grid, start, end):
+    if grid[start[0]][start[1]] != 0:
+        raise RuntimeError
+    if grid[end[0]][end[1]] == 0:
+        return
+    
+    for x in range(start[1], end[1], sign(end[1] - start[1])):
+        doMove(grid, (start[0], x + sign(end[1] - start[1])), (start[0], x))
+
+    for y in range(start[0], end[0], sign(end[0] - start[0])):
+        doMove(grid, (y + sign(end[1] - start[1]), end[0]), (y, end[0]))
 
 def solveRow(grid, end, allowDiagonals, y):
     print("Solving row", y)
