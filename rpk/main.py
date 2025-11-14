@@ -48,9 +48,9 @@ if minGrid == minEndGrid:
 sol = solve(minGrid, minEndGrid, allowDiagonals)
 
 
-if sol:
-    print("TAK")
-else:
-    print("NIE")
+# if sol:
+#     print("TAK")
+# else:
+#     print("NIE")
 
-# print(move(start=(0,0), end=(0,1)))
+# # print(move(start=(0,0), end=(0,1)))

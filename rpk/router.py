@@ -7,8 +7,8 @@ def findTile(grid, tile) -> tuple[int, int]:
             if grid[y][x] == tile:
                 return (y, x)
 
-    print("TILE NOT FOUND")
-    return (0, 0)
+    # print("TILE NOT FOUND")
+    raise RuntimeError
 
 
 def doMove(grid, start, end):
@@ -18,11 +18,42 @@ def doMove(grid, start, end):
     print(str(grid).replace("], ", "],\n "))
 
 
+def solveRow(grid, end, allowDiagonals, y):
+    print("Solving row", y)
+
+    for x in range(0, len(grid)):
+        # allready correct
+        if grid[y][x] == end[y][x]:
+            continue
+        # has to be emptied
+        if end[y][x] == 0:
+            if grid[y + 1][x] != 0:
+                raise NotImplementedError
+            doMove(grid, (y, x), (y + 1, x))
+            continue
+
+        raise NotImplementedError
+
+
+# solves fainal two rows
+def solveLastRows(grid, end, allowDiagonals):
+    for x in range(0, len(grid - 2)):
+        # case: upper is wrong
+        # case: lower is wrong
+        # case: both are wrong
+        # case: both are correct
+        pass
+
+
 def solve(start: list[list[int]], end: list[list[int]], allowDiagonals: bool = False):
     grid = copy.deepcopy(start)
     print(str(grid).replace("], ", "],\n "))
-    
-    
+
+    for y in range(0, len(grid) - 2):
+        solveRow(grid, end, allowDiagonals, y)
+
+    solveLastRows(grid, end, allowDiagonals)
+
     smallSolver(grid, end, allowDiagonals)
     smallSolver(grid, end, allowDiagonals)
     smallSolver(grid, end, allowDiagonals)
@@ -45,15 +76,15 @@ def smallSolver(grid, end, allowDiagonals):
             target = findTile(end, grid[y][x])
 
             if grid[target[0]][target[1]] != 0:
-                continue # wait for other piece to free up the spot
+                continue  # wait for other piece to free up the spot
 
             diff = (y - target[0], x - target[1])
             relDiff = abs(diff[0]), abs(diff[1])
-            assert relDiff[0] < 2 and relDiff[1] < 2, "Unsolvable configuration" 
-            print("reldiff:", relDiff)
+            assert relDiff[0] < 2 and relDiff[1] < 2, "Unsolvable configuration"
+            # print("reldiff:", relDiff)
 
             if relDiff == (1, 1) and not allowDiagonals:
-                print("diff:", diff)
+                # print("diff:", diff)
                 a = (y, diff[1])
                 b = (diff[0], x)
 
