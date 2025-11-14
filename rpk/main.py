@@ -31,15 +31,24 @@ for y in range(size):
 
 
 
-# print(str(minGrid).replace("], ", "],\n "))
-# print(str(minEndGrid).replace("], ", "],\n "))
 
-from router import solve_sliding_puzzle
+
+from router import solve
 
 allowDiagonals = size % 2 == 0
-sol = solve_sliding_puzzle(minGrid, minEndGrid, allowDiagonals)
 
-if sol or minGrid == minEndGrid:
+print("start\n" + str(minGrid).replace("], ", "],\n "))
+print("end\n" + str(minEndGrid).replace("], ", "],\n "))
+print("allowDiagonals", allowDiagonals)
+
+if minGrid == minEndGrid:
+    print("TAK (same)")
+    exit(0)
+
+sol = solve(minGrid, minEndGrid, allowDiagonals)
+
+
+if sol:
     print("TAK")
 else:
     print("NIE")

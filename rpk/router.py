@@ -1,135 +1,70 @@
-from typing import List, Tuple, Dict
-from heapq import heappush, heappop
-
-Pos = Tuple[int, int]
-Move = Tuple[Pos, Pos]
+import copy
 
 
-def get_neighbors(r: int, c: int, n: int, allowDiagonals: bool) -> List[Pos]:
-    dirs = [(-1, 0), (1, 0), (0, -1), (0, 1)]
-    if allowDiagonals:
-        dirs += [(-1, -1), (-1, 1), (1, -1), (1, 1)]
-    return [(r + dr, c + dc) for dr, dc in dirs if 0 <= r + dr < n and 0 <= c + dc < n]
+def findTile(grid, tile) -> tuple[int, int]:
+    for y in range(len(grid)):
+        for x in range(len(grid)):
+            if grid[y][x] == tile:
+                return (y, x)
+
+    print("TILE NOT FOUND")
+    return (0, 0)
 
 
-def board_to_tuple(board: List[List[int]]) -> Tuple[Tuple[int, ...], ...]:
-    return tuple(tuple(row) for row in board)
+def doMove(grid, start, end):
+    print(f"Moving from={start} to={end}")
+    grid[end[0]][end[1]] = grid[start[0]][start[1]]
+    grid[start[0]][start[1]] = 0
+    print(str(grid).replace("], ", "],\n "))
 
 
-def tuple_to_board(state: Tuple[Tuple[int, ...], ...]) -> List[List[int]]:
-    return [list(row) for row in state]
+def solve(start: list[list[int]], end: list[list[int]], allowDiagonals: bool = False):
+    grid = copy.deepcopy(start)
+    print(str(grid).replace("], ", "],\n "))
+    
+    
+    smallSolver(grid, end, allowDiagonals)
+    smallSolver(grid, end, allowDiagonals)
+    smallSolver(grid, end, allowDiagonals)
+
+    print("REACHED:", grid == end)
 
 
-def heuristic(
-    board_t: Tuple[Tuple[int, ...], ...], goal_pos: Dict[int, Pos], allowDiagonals: bool
-) -> int:
-    n = len(board_t)
-    h = 0
-    for r in range(n):
-        for c in range(n):
-            val = board_t[r][c]
-            if val == 0:
+# solve fainal 2x2 grid
+def smallSolver(grid, end, allowDiagonals):
+    for y in range(len(grid) - 2, len(grid)):
+        print("Y = ", y)
+        for x in range(len(grid) - 2, len(grid)):
+            if grid[y][x] == 0:
                 continue
-            gr, gc = goal_pos[val]
-            dr = abs(r - gr)
-            dc = abs(c - gc)
-            h += max(dr, dc) if allowDiagonals else dr + dc
-    return h
 
-
-def get_possible_swaps(
-    board: List[List[int]], goal_pos: Dict[int, Pos], allowDiagonals: bool
-) -> List[Move]:
-    n = len(board)
-    swaps = []
-    blanks = [(r, c) for r in range(n) for c in range(n) if board[r][c] == 0]
-    for br, bc in blanks:
-        for nr, nc in get_neighbors(br, bc, n, allowDiagonals):
-            val = board[nr][nc]
-            if val == 0:
+            if grid[y][x] == end[y][x]:
                 continue
-            # compute priority: is this tile closer to its goal by moving here?
-            gr, gc = goal_pos.get(val, (nr, nc))
-            old_dist = (
-                max(abs(nr - gr), abs(nc - gc))
-                if allowDiagonals
-                else abs(nr - gr) + abs(nc - gc)
-            )
-            new_dist = (
-                max(abs(br - gr), abs(bc - gc))
-                if allowDiagonals
-                else abs(br - gr) + abs(bc - gc)
-            )
-            priority = old_dist - new_dist  # positive if moving closer
-            swaps.append(((nr, nc), (br, bc), priority))
-    # sort by descending priority (move that makes progress first)
-    swaps.sort(key=lambda x: -x[2])
-    # return only the positions
-    return [(a, b) for a, b, _ in swaps]
 
+            # do move
+            target = findTile(end, grid[y][x])
 
-def solve_sliding_puzzle(
-    start: List[List[int]],
-    goal: List[List[int]],
-    allowDiagonals: bool = False,
-    max_states: int = 10000000,
-) -> List[Move]:
-    """Single solver for any n×n sliding puzzle with multiple blanks."""
-    if len(start) != len(goal) or any(len(row) != len(goal) for row in start):
-        raise ValueError("start and goal must be same-sized square grids")
-    n = len(start)
-    start_t = board_to_tuple(start)
-    goal_t = board_to_tuple(goal)
-    if start_t == goal_t:
-        return []
+            if grid[target[0]][target[1]] != 0:
+                continue # wait for other piece to free up the spot
 
-    # Precompute goal positions
-    goal_pos = {
-        goal[r][c]: (r, c) for r in range(n) for c in range(n) if goal[r][c] != 0
-    }
+            diff = (y - target[0], x - target[1])
+            relDiff = abs(diff[0]), abs(diff[1])
+            assert relDiff[0] < 2 and relDiff[1] < 2, "Unsolvable configuration" 
+            print("reldiff:", relDiff)
 
-    # A* priority queue
-    heap = []
-    g_scores = {start_t: 0}
-    f_start = heuristic(start_t, goal_pos, allowDiagonals)
-    heappush(heap, (f_start, 0, start_t))
-    came_from: Dict[
-        Tuple[Tuple[int, ...], ...], Tuple[Tuple[Tuple[int, ...], ...], Move]
-    ] = {}
+            if relDiff == (1, 1) and not allowDiagonals:
+                print("diff:", diff)
+                a = (y, diff[1])
+                b = (diff[0], x)
 
-    visited_count = 0
-    visited_set = {start_t}
+                if grid[a[0]][a[1]] == 0:
+                    doMove(grid, (y, x), a)
+                    y, x = a
+                elif grid[b[0]][b[1]] == 0:
+                    doMove(grid, (y, x), b)
+                    y, x = b
+                else:
+                    raise NotImplementedError
+                    # TODO: rotation
 
-    while heap:
-        f, g, state_t = heappop(heap)
-        visited_count += 1
-        if state_t == goal_t:
-            # reconstruct moves
-            moves: List[Move] = []
-            cur = state_t
-            while cur != start_t:
-                prev, mv = came_from[cur]
-                moves.append(mv)
-                cur = prev
-            moves.reverse()
-            return moves
-
-        board = tuple_to_board(state_t)
-        for a, b in get_possible_swaps(board, goal_pos, allowDiagonals=allowDiagonals):
-            new_board = [row[:] for row in board]
-            ar, ac = a
-            br, bc = b
-            new_board[ar][ac], new_board[br][bc] = new_board[br][bc], new_board[ar][ac]
-            new_t = board_to_tuple(new_board)
-            tentative_g = g + 1
-            if new_t not in g_scores or tentative_g < g_scores[new_t]:
-                g_scores[new_t] = tentative_g
-                h = heuristic(new_t, goal_pos, allowDiagonals)
-                heappush(heap, (tentative_g + h, tentative_g, new_t))
-                came_from[new_t] = (state_t, (a, b))
-                visited_set.add(new_t)
-
-        if visited_count > max_states:
-            return []  # give up to avoid explosion
-
-    return []  # unsolvable
+            doMove(grid, (y, x), target)
