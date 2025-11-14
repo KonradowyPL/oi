@@ -35,62 +35,62 @@ def movePiece(grid, start, end, blank):
 
     piece = start
 
-    # 1: move blank to piece
-    # if start[1] == end[1]:
-    # Case 1: x pos of start and end matches
-    # 2: move piece to the correct location
-
-    # x pos of start and end doesen't match
+    # x movement
     if start[1] != end[1]:
-        blankGoal = (start[0], start[1] + sign(end[1] - start[1]))
-        # Edge case: y pos of blank is the same as start
-        if start[0] == blank[0]:
-            # make sure not to go off grid
-            preGoal = (
-                (blank[0] - 1, blank[1])
-                if blank[0] == len(grid) - 1
-                else (blank[0] + 1, blank[1])
-            )
+        directionX = sign(end[1] - start[1])
+        blankGoal = (start[0], start[1] + directionX)
+
+        # edge case: blank and start have the same y pos
+        if blank[0] == start[0]:
+            preGoalRow = blank[0] - 1 if blank[0] == len(grid) - 1 else blank[0] + 1
+            preGoal = (preGoalRow, blank[1])
             print("Pregoal is", preGoal)
+
             moveBlank(grid, blank, preGoal)
             blank = preGoal
+
         print("Going to blankGoal", blankGoal)
         moveBlank(grid, blank, blankGoal)
-
         doMove(grid, start, blankGoal)
+
         piece = blankGoal
         blank = start
 
         print("piece", piece)
         print("blank", blank)
 
-        for x in range(piece[1], end[1], sign(end[1] - piece[1])):
-            # TODO: coppy from y loop whith indexes replaced
+        # TODO: Implement remaining x-movement
+        for x in range(piece[1], end[1], directionX):
             raise NotImplementedError
 
-    # go to the correct y
-    if start[0] != end[0]:
-        blankGoal = (blank[0] + sign(end[0] - blank[0]), piece[1])
+    # y movement
+    if piece[0] != end[0]:
+        directionY = sign(end[0] - piece[0])
+
+        # move blank in front of piece
+        blankGoal = (blank[0] + directionY, piece[1])
         moveBlank(grid, blank, blankGoal, yFirst=True)
         blank = blankGoal
 
+        # move piece forward
         doMove(grid, piece, blank)
         piece, blank = blank, piece
 
-        for y in range(piece[0], end[0], sign(end[0] - piece[0])):
-            x = piece[1] - (1 if piece[1] == len(grid) - 1 else -1)
+        sideX = piece[1] - (1 if piece[1] == len(grid) - 1 else -1)
 
-            doMove(grid, (blank[0], x), blank)  # collapse
-            doMove(grid, (blank[0] + sign(end[0] - start[0]), x), (blank[0], x)) # reshuffle 1
-            doMove(grid, (blank[0] + sign(end[0] - start[0]) * 2, x), (blank[0] + sign(end[0] - start[0]), x)) # reshuffle 1
-            doMove(grid, (blank[0] + sign(end[0] - start[0]) * 2, piece[1]),   (blank[0] + sign(end[0] - start[0]) * 2, x)) # to buffer
+        # y loop
+        for y in range(piece[0], end[0], directionY):
             
-            doMove(grid, piece, (piece[0]+ sign(end[0] - start[0]), piece[1]))
-            blank = piece
-            piece = (piece[0]+ sign(end[0] - start[0]), piece[1])
+            # collapse tunnel
+            doMove(grid, (y - directionY, sideX), (y - directionY, piece[1]))
 
+            # reshuffle
+            doMove(grid, (y, sideX), (y - directionY, sideX))
+            doMove(grid, (y + directionY, sideX), (y, sideX))
+            doMove(grid, (y + directionY, piece[1]), (y + directionY, sideX))
 
-
+            # move piece into next row
+            doMove(grid, (y, piece[1]), (y + directionY, piece[1]))
 
 def moveBlank(grid, start, end, yFirst=False):
     if grid[start[0]][start[1]] != 0:
