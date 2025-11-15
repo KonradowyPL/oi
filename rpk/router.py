@@ -1,6 +1,6 @@
 import copy
 from typing_extensions import NoExtraItems
-
+import sys
 
 negIndex = -1
 
@@ -36,7 +36,7 @@ def sign(n: int):
 
 
 def doMove(grid, start, end, allowDiagonals=False):
-    print(f"doMove from={start} to={end}")
+    print(f"doMove from={start} to={end}", file=sys.stderr)
     assert not grid[end[0]][end[1]], "Attempt to move to a non-empty tile"
     assert abs(start[0] - end[0]) == 1 or abs(start[1] - end[1]) == 1, "Illegal move"
     assert abs(start[0] - end[0]) + abs(start[1] - end[1]) == 1 or (
@@ -54,7 +54,7 @@ def doMove(grid, start, end, allowDiagonals=False):
 
     grid[end[0]][end[1]] = grid[start[0]][start[1]]
     grid[start[0]][start[1]] = 0
-    print(str(grid).replace("], ", "],\n "))
+    print(str(grid).replace("], ", "],\n "), file=sys.stderr)
 
 
 def movePiece(grid, start, end, blank, forceRouter=False):
@@ -64,7 +64,7 @@ def movePiece(grid, start, end, blank, forceRouter=False):
     if grid[start[0]][start[1]] == 0 and not forceRouter:
         return moveBlank(grid, start, end)
 
-    print("Called", start, end, blank)
+    print("Called", start, end, blank, file=sys.stderr)
 
     piece = start
 
@@ -77,20 +77,20 @@ def movePiece(grid, start, end, blank, forceRouter=False):
         if blank[0] == start[0]:
             preGoalRow = blank[0] - 1 if blank[0] == len(grid) - 1 else blank[0] + 1
             preGoal = (preGoalRow, blank[1])
-            print("Pregoal is", preGoal)
+            print("Pregoal is", preGoal, file=sys.stderr)
 
             moveBlank(grid, blank, preGoal)
             blank = preGoal
 
-        print("Going to blankGoal", blankGoal)
+        print("Going to blankGoal", blankGoal, file=sys.stderr)
         moveBlank(grid, blank, blankGoal)
         doMove(grid, start, blankGoal)
 
         piece = blankGoal
         blank = start
 
-        print("piece", piece)
-        print("blank", blank)
+        print("piece", piece, file=sys.stderr)
+        print("blank", blank, file=sys.stderr)
 
         sideY = piece[0] - (1 if piece[0] == len(grid) - 1 else -1)
 
@@ -146,7 +146,7 @@ def moveBlank(grid, start, end, yFirst=False):
     if grid[end[0]][end[1]] == 0:
         return
 
-    print(f"moveBlank from {start} to {end}")
+    print(f"moveBlank from {start} to {end}", file=sys.stderr)
 
     dx = sign(end[1] - start[1])
     dy = sign(end[0] - start[0])
@@ -169,7 +169,7 @@ def moveBlank(grid, start, end, yFirst=False):
 def solveRow(grid, end, allowDiagonals, y):
     global negIndex
 
-    print("Solving row", y)
+    print("Solving row", y, file=sys.stderr)
 
     for x in range(0, len(grid) - 2):
         # allready correct
@@ -183,7 +183,7 @@ def solveRow(grid, end, allowDiagonals, y):
         # has to be emptied
         if end[y][x] == 0:
             if grid[y + 1][x] != 0:
-                print("HAS TO BE EMPTIED:")
+                print("HAS TO BE EMPTIED:", file=sys.stderr)
                 pos = findLastEmpty(grid)
                 movePiece(grid, (y, x), pos, pos)
             doMove(grid, (y, x), (y + 1, x))  # why this sometimes crashes?
@@ -215,21 +215,21 @@ def solveRow(grid, end, allowDiagonals, y):
         return
 
     # step 0: move remaining pieces to safe spot:
-    print("Moving pieces to safe spot")
+    print("Moving pieces to safe spot", file=sys.stderr)
     movePiece(
         grid,
         findTile(grid, end[y][len(grid) - 2]),
         (y + 2, len(grid) - 1),
         findLastEmpty(grid),
     )
-    print("P1!!!!!")
+    print("P1!!!!!", file=sys.stderr)
     movePiece(
         grid,
         findTile(grid, end[y][len(grid) - 1]),
         (y + 2, len(grid) - 1),
         findLastEmpty(grid),
     )
-    print("P2!!!!!")
+    print("P2!!!!!", file=sys.stderr)
 
     # step 1: move pieces to the correct place
     movePiece(
@@ -239,7 +239,7 @@ def solveRow(grid, end, allowDiagonals, y):
         findLastEmpty(grid),
         forceRouter=True,
     )
-    print("MOVING SECOND PIECE")
+    print("MOVING SECOND PIECE", file=sys.stderr)
     movePiece(
         grid,
         findTile(grid, end[y][len(grid) - 1]),
@@ -252,21 +252,21 @@ def solveRow(grid, end, allowDiagonals, y):
 # solves fainal two rows
 def solveLastRows(grid, end, allowDiagonals):
     global negIndex
-    
+
     for x in range(0, len(grid) - 2):
-        
+
         if end[len(grid) - 1][x] == 0:
             pos = findLastEmpty(grid)
             end[len(grid) - 1][x] = negIndex
             grid[pos[0]][pos[1]] = negIndex
             negIndex -= 1
-            
+
         if end[len(grid) - 2][x] == 0:
             pos = findLastEmpty(grid)
             end[len(grid) - 2][x] = negIndex
             grid[pos[0]][pos[1]] = negIndex
             negIndex -= 1
-        
+
         if (
             grid[len(grid) - 1][x] == end[len(grid) - 1][x]
             and grid[len(grid) - 2][x] == end[len(grid) - 2][x]
@@ -289,7 +289,7 @@ def solveLastRows(grid, end, allowDiagonals):
         )
 
         # step 1: move top piece
-        print("STEP move top piece")
+        print("STEP move top piece", file=sys.stderr)
         movePiece(
             grid,
             findTile(grid, end[len(grid) - 2][x], special=x),
@@ -298,7 +298,7 @@ def solveLastRows(grid, end, allowDiagonals):
             forceRouter=True,
         )
         # step 2: move bottom piece
-        print("STEP move bottom piece")
+        print("STEP move bottom piece", file=sys.stderr)
         movePiece(
             grid,
             findTile(grid, end[len(grid) - 1][x], special=x),
@@ -306,73 +306,83 @@ def solveLastRows(grid, end, allowDiagonals):
             findLastEmpty(grid, special=x),
             forceRouter=True,
         )
-        print("FAST EXIT")
 
 
 def solve(start: list[list[int]], end: list[list[int]], allowDiagonals: bool = False):
     grid = copy.deepcopy(start)
-    print(str(grid).replace("], ", "],\n "))
+    print(str(grid).replace("], ", "],\n "), file=sys.stderr)
 
     for y in range(0, len(grid) - 2):
         solveRow(grid, end, allowDiagonals, y)
 
-    print("SOLVE LAST ROWS")
+    print("SOLVE LAST ROWS", file=sys.stderr)
 
     solveLastRows(grid, end, allowDiagonals)
 
-    print("Should be:")
-    print(str(end).replace("], ", "],\n "))
+    print("Should be:", file=sys.stderr)
+    print(str(end).replace("], ", "],\n "), file=sys.stderr)
 
     smallSolver(grid, end, allowDiagonals)
-    smallSolver(grid, end, allowDiagonals)
-    smallSolver(grid, end, allowDiagonals)
 
-    print("Should be:")
-    print(str(end).replace("], ", "],\n "))
+    print("Should be:", file=sys.stderr)
+    print(str(end).replace("], ", "],\n "), file=sys.stderr)
 
-    print("REACHED:", grid == end)
+    print("REACHED:", grid == end, file=sys.stderr)
+    return grid == end
 
 
 # solve fainal 2x2 grid
 def smallSolver(grid, end, allowDiagonals):
-    for y in range(len(grid) - 2, len(grid)):
-        print("Y = ", y)
-        for x in range(len(grid) - 2, len(grid)):
-            if grid[y][x] == 0:
-                continue
+    changed = True
+    while changed:
+        changed = False
+        for y in range(len(grid) - 2, len(grid)):
+            print("Y = ", y, file=sys.stderr)
+            for x in range(len(grid) - 2, len(grid)):
+                if grid[y][x] == 0:
+                    continue
 
-            if grid[y][x] == end[y][x]:
-                continue
+                if grid[y][x] == end[y][x]:
+                    continue
 
-            # do move
-            target = findTile(end, grid[y][x])
+                # do move
+                target = findTile(end, grid[y][x])
 
-            # if grid[target[0]][target[1]] != 0:
-            #     continue  # wait for other piece to free up the spot
+                # if grid[target[0]][target[1]] != 0:
+                #     continue  # wait for other piece to free up the spot
 
-            diff = (y - target[0], x - target[1])
-            relDiff = abs(diff[0]), abs(diff[1])
-            assert relDiff[0] < 2 and relDiff[1] < 2, "Unsolvable configuration"
-            # print("reldiff:", relDiff)
+                diff = (y - target[0], x - target[1])
+                relDiff = abs(diff[0]), abs(diff[1])
+                assert relDiff[0] < 2 and relDiff[1] < 2, "Unsolvable configuration"
+                # print("reldiff:", relDiff)
 
-            if relDiff == (1, 1):
-                print("diff:", diff)
-                a = (y, target[1])
-                b = (target[0], x)
-                print("AT:", (y, x))
-                print("CANDIDATES:", a, b)
+                if relDiff == (1, 1):
+                    print("diff:", diff, file=sys.stderr)
+                    a = (y, target[1])
+                    b = (target[0], x)
+                    print("AT:", (y, x), file=sys.stderr)
+                    print("CANDIDATES:", a, b, file=sys.stderr)
 
-                if grid[a[0]][a[1]] == 0:
-                    doMove(grid, (y, x), a)
-                    y, x = a
-                elif grid[b[0]][b[1]] == 0:
-                    doMove(grid, (y, x), b)
-                    y, x = b
+                    if grid[a[0]][a[1]] == 0:
+                        doMove(grid, (y, x), a)
+                        changed = True
+                        y, x = a
+                    elif grid[b[0]][b[1]] == 0:
+                        doMove(grid, (y, x), b)
+                        y, x = b
+                        changed = True
+
+                if grid[target[0]][target[1]] != 0:
+                    continue  # wait for other piece to free up the spot
+                
+                diff = (y - target[0], x - target[1])
+                relDiff = abs(diff[0]), abs(diff[1])
+                if relDiff == (1, 1):
+                    if allowDiagonals:
+                        doMove(grid, (y, x), target)
+                        changed = True
+                    else:
+                        continue
                 else:
-                    raise NotImplementedError
-                    # TODO: rotation
-
-            if grid[target[0]][target[1]] != 0:
-                continue  # wait for other piece to free up the spot
-
-            doMove(grid, (y, x), target)
+                    doMove(grid, (y, x), target)
+                    changed = True

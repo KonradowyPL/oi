@@ -37,20 +37,20 @@ from router import solve
 
 allowDiagonals = size % 2 == 0
 
-print("start\n" + str(minGrid).replace("], ", "],\n "))
-print("end\n" + str(minEndGrid).replace("], ", "],\n "))
-print("allowDiagonals", allowDiagonals)
+print("start\n" + str(minGrid).replace("], ", "],\n "), file=sys.stderr)
+print("end\n" + str(minEndGrid).replace("], ", "],\n "), file=sys.stderr)
+print("allowDiagonals", allowDiagonals, file=sys.stderr)
 
 if minGrid == minEndGrid:
-    print("TAK (same)")
+    print("TAK")
     exit(0)
 
 sol = solve(minGrid, minEndGrid, allowDiagonals)
 
 
-# if sol:
-#     print("TAK")
-# else:
-#     print("NIE")
+if sol:
+    print("TAK")
+else:
+    print("NIE")
 
 # # print(move(start=(0,0), end=(0,1)))
