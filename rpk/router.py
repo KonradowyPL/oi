@@ -27,7 +27,8 @@ def findLastEmpty(grid, special=0, err=True) -> tuple[int, int]:
                 return (y, x)
     if err:
         raise RuntimeError
-    return None #pyright:ignore
+    return None  # pyright:ignore
+
 
 def sign(n: int):
     if n < 0:
@@ -166,7 +167,7 @@ def moveBlank(grid, start, end, yFirst=False):
             doMove(grid, (y + dy, end[1]), (y, end[1]))
 
 
-def solveRow(grid, end, allowDiagonals, y):
+def solveRow(grid, end, allowDiagonals, y, b):
     global negIndex
 
     print("Solving row", y, file=sys.stderr)
@@ -186,11 +187,14 @@ def solveRow(grid, end, allowDiagonals, y):
                 print("HAS TO BE EMPTIED:", file=sys.stderr)
                 pos = findLastEmpty(grid)
                 movePiece(grid, (y, x), pos, pos)
-            doMove(grid, (y, x), (y + 1, x))  # why this sometimes crashes?
+            doMove(grid, (y, x), (y + 1, x))
             continue
 
         movePiece(grid, findTile(grid, end[y][x]), (y, x), findLastEmpty(grid))
-
+        # move blank 1 down
+        if not b and findLastEmpty(grid) == (y, x + 1):
+            doMove(grid, (y + 1, x + 1), (y, x + 1))
+        
         # freeze blank tile
         if end[y][x] == 0:
             end[y][x] = grid[y][x] = negIndex
@@ -279,14 +283,14 @@ def solveLastRows(grid, end, allowDiagonals):
         movePiece(
             grid,
             findTile(grid, end[len(grid) - 2][x], special=x),
-            (len(grid) - 1, x + 1),
+            (len(grid) - 1, x + 2),
             findLastEmpty(grid, special=x),
         )
 
         movePiece(
             grid,
             findTile(grid, end[len(grid) - 1][x], special=x),
-            (len(grid) - 1, x + 1),
+            (len(grid) - 1, x + 2),
             findLastEmpty(grid, special=x),
         )
 
@@ -321,7 +325,7 @@ def solveLastRows(grid, end, allowDiagonals):
 def solve(start: list[list[int]], end: list[list[int]], allowDiagonals):
     grid = copy.deepcopy(start)
     print(str(grid).replace("], ", "],\n "), file=sys.stderr)
-    
+
     # find two blanks and move them to the bottom-right edge
     a = findLastEmpty(end)
     moveBlank(end, a, (len(grid) - 1, len(grid) - 1))
@@ -329,11 +333,15 @@ def solve(start: list[list[int]], end: list[list[int]], allowDiagonals):
     b = findLastEmpty(end, err=False)
     if b:
         moveBlank(end, b, (len(grid) - 2, len(grid) - 1))
-    a = findTile(end, -1)
-    end[a[0]][a[1]] = 0
+    a2 = findTile(end, -1)
+    end[a2[0]][a2[1]] = 0
 
+    print("SOLVE BEGIN", file=sys.stderr)
+    
+    
     for y in range(0, len(grid) - 2):
-        solveRow(grid, end, allowDiagonals, y)
+        solveRow(grid, end, allowDiagonals, y, b)
+
 
     print("SOLVE LAST ROWS", file=sys.stderr)
 
@@ -342,20 +350,19 @@ def solve(start: list[list[int]], end: list[list[int]], allowDiagonals):
 
     solveLastRows(grid, end, allowDiagonals)
 
-    
     print("Should be:", file=sys.stderr)
     print(str(end).replace("], ", "],\n "), file=sys.stderr)
 
     smallSolver(grid, end, allowDiagonals)
-    
 
-    print("Grid:", file=sys.stderr)
-    print(str(grid).replace("], ", "],\n "), file=sys.stderr)
+    # print("Grid:", file=sys.stderr)
+    # print(str(grid).replace("], ", "],\n "), file=sys.stderr)
 
-    print("Should be:", file=sys.stderr)
-    print(str(end).replace("], ", "],\n "), file=sys.stderr)
+    # print("Should be:", file=sys.stderr)
+    # print(str(end).replace("], ", "],\n "), file=sys.stderr)
 
-    print("REACHED:", grid == end, file=sys.stderr)
+    # print("REACHED:", grid == end, file=sys.stderr)
+
     return grid == end
 
 
