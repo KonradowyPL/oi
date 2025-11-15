@@ -187,6 +187,7 @@ def solveRow(grid, end, allowDiagonals, y, b):
                 print("HAS TO BE EMPTIED:", file=sys.stderr)
                 pos = findLastEmpty(grid)
                 movePiece(grid, (y, x), pos, pos)
+                moveBlank(grid, findLastEmpty(grid), (y+1, x))
             doMove(grid, (y, x), (y + 1, x))
             continue
 
@@ -194,7 +195,7 @@ def solveRow(grid, end, allowDiagonals, y, b):
         # move blank 1 down
         if not b and findLastEmpty(grid) == (y, x + 1):
             doMove(grid, (y + 1, x + 1), (y, x + 1))
-        
+
         # freeze blank tile
         if end[y][x] == 0:
             end[y][x] = grid[y][x] = negIndex
@@ -337,11 +338,9 @@ def solve(start: list[list[int]], end: list[list[int]], allowDiagonals):
     end[a2[0]][a2[1]] = 0
 
     print("SOLVE BEGIN", file=sys.stderr)
-    
-    
+
     for y in range(0, len(grid) - 2):
         solveRow(grid, end, allowDiagonals, y, b)
-
 
     print("SOLVE LAST ROWS", file=sys.stderr)
 
@@ -353,7 +352,7 @@ def solve(start: list[list[int]], end: list[list[int]], allowDiagonals):
     print("Should be:", file=sys.stderr)
     print(str(end).replace("], ", "],\n "), file=sys.stderr)
 
-    smallSolver(grid, end, allowDiagonals)
+    smallSolver(grid, end, allowDiagonals, b)
 
     # print("Grid:", file=sys.stderr)
     # print(str(grid).replace("], ", "],\n "), file=sys.stderr)
@@ -367,67 +366,92 @@ def solve(start: list[list[int]], end: list[list[int]], allowDiagonals):
 
 
 # solve fainal 2x2 grid
-def smallSolver(grid, end, allowDiagonals):
-    print("Called with", allowDiagonals, file=sys.stderr)
-    changed = True
-    while changed:
-        changed = False
+def smallSolver(grid, end, allowDiagonals, b):
+    if b:
+        # case: at least two empty cells
+        # all positions eaisly reachable
+        print("smallSolver case 1", file=sys.stderr)
         for y in range(len(grid) - 2, len(grid)):
-            print("Y = ", y, file=sys.stderr)
             for x in range(len(grid) - 2, len(grid)):
-                if grid[y][x] == 0:
+                if grid[y][x] == 0 or grid[y][x] == end[y][x]:
                     continue
 
-                if grid[y][x] == end[y][x]:
-                    continue
-
-                # do move
                 target = findTile(end, grid[y][x])
-
-                if grid[target[0]][target[1]] != 0:
-                    second = findTile(grid, end[target[0]][target[1]])
-
-                    if (y, x) == second:
-                        target = findLastEmpty(grid, special=len(grid) - 2)
-                        print("calling with", allowDiagonals, file=sys.stderr)
-                        diff = (y - target[0], x - target[1])
-                        relDiff = abs(diff[0]), abs(diff[1])
-                        if relDiff == (1, 1) and allowDiagonals:
-                            doMove(grid, (y, x), target, allowDiagonals=allowDiagonals)
-                            continue
 
                 diff = (y - target[0], x - target[1])
                 relDiff = abs(diff[0]), abs(diff[1])
                 assert relDiff[0] < 2 and relDiff[1] < 2, "Unsolvable configuration"
-                # print("reldiff:", relDiff)
 
                 if relDiff == (1, 1):
-                    print("diff:", diff, file=sys.stderr)
                     a = (y, target[1])
                     b = (target[0], x)
-                    print("AT:", (y, x), file=sys.stderr)
-                    print("CANDIDATES:", a, b, file=sys.stderr)
 
                     if grid[a[0]][a[1]] == 0:
                         doMove(grid, (y, x), a, allowDiagonals)
-                        changed = True
                         y, x = a
                     elif grid[b[0]][b[1]] == 0:
                         doMove(grid, (y, x), b, allowDiagonals)
                         y, x = b
-                        changed = True
+                    else:
+                        # should be impossible to reach
+                        raise RuntimeError
+
+                    diff = (y - target[0], x - target[1])
+                    relDiff = abs(diff[0]), abs(diff[1])
 
                 if grid[target[0]][target[1]] != 0:
-                    continue  # wait for other piece to free up the spot
+                    # move target to opposite corner
+                    pos = (target[1] - x + target[0], target[0] - y + target[1])
+                    doMove(grid, target, pos)
 
-                diff = (y - target[0], x - target[1])
-                relDiff = abs(diff[0]), abs(diff[1])
-                if relDiff == (1, 1):
-                    if allowDiagonals:
-                        doMove(grid, (y, x), target, allowDiagonals)
-                        changed = True
-                    else:
-                        continue
-                else:
-                    doMove(grid, (y, x), target)
-                    changed = True
+                doMove(grid, (y, x), target)
+
+    elif allowDiagonals:
+        # case: 1 empty cell, diagonals avaiable
+        # has to be possible
+        print("smallSolver case 2", file=sys.stderr)
+
+        for y in range(len(grid) - 2, len(grid)):
+            for x in range(len(grid) - 2, len(grid)):
+                if grid[y][x] == 0 or grid[y][x] == end[y][x]:
+                    continue
+
+                target = findTile(end, grid[y][x])
+
+                if grid[target[0]][target[1]] == 0:
+                    doMove(grid, (y, x), target, True)
+                    continue
+                blank = findLastEmpty(grid, special=len(grid) - 2)
+                doMove(grid, target, blank, True)
+                doMove(grid, (y, x), target, True)
+
+    else:
+        # rotate
+        # possibly unsolvable
+        print("smallSolver case 3", file=sys.stderr)
+        blank = findLastEmpty(grid, special=len(grid) - 2)
+        rel = (len(grid) - 1 - blank[0], len(grid) - 1 - blank[0])
+
+        sequence = [(0, 0), (1, 0), (1, 1), (0, 1)]
+
+        i = sequence.index(rel)
+
+        print("rel", rel, "i", i, file=sys.stderr)
+
+        for k in range(2, 4 * 4):
+            pos = sequence[(i + k) % 4]
+            gridPos = (pos[0] + len(grid) - 2, pos[1] + len(grid) - 2)
+            doMove(grid, gridPos, blank)
+
+            blank = gridPos
+
+            if (
+                grid[len(grid) - 1][len(grid) - 1] == end[len(grid) - 1][len(grid) - 1]
+                and grid[len(grid) - 2][len(grid) - 1]
+                == end[len(grid) - 2][len(grid) - 1]
+                and grid[len(grid) - 1][len(grid) - 2]
+                == end[len(grid) - 1][len(grid) - 2]
+                and grid[len(grid) - 2][len(grid) - 2]
+                == end[len(grid) - 2][len(grid) - 2]
+            ):
+                return
