@@ -1,9 +1,13 @@
 import copy
+from typing_extensions import NoExtraItems
 
 
-def findTile(grid, tile) -> tuple[int, int]:
+negIndex = -1
+
+
+def findTile(grid, tile, special=0) -> tuple[int, int]:
     if tile == 0:
-        return findLastEmpty(grid)
+        return findLastEmpty(grid, special)
 
     for y in range(len(grid)):
         for x in range(len(grid)):
@@ -14,9 +18,11 @@ def findTile(grid, tile) -> tuple[int, int]:
     raise RuntimeError
 
 
-def findLastEmpty(grid) -> tuple[int, int]:
+def findLastEmpty(grid, special=0) -> tuple[int, int]:
     for y in range(len(grid) - 1, -1, -1):
         for x in range(len(grid) - 1, -1, -1):
+            if special and x < special:
+                continue
             if grid[y][x] == 0:
                 return (y, x)
 
@@ -51,7 +57,7 @@ def doMove(grid, start, end, allowDiagonals=False):
     print(str(grid).replace("], ", "],\n "))
 
 
-def movePiece(grid, start, end, blank, forceRouter = False):
+def movePiece(grid, start, end, blank, forceRouter=False):
     if start == end:
         return
 
@@ -161,21 +167,46 @@ def moveBlank(grid, start, end, yFirst=False):
 
 
 def solveRow(grid, end, allowDiagonals, y):
+    global negIndex
+
     print("Solving row", y)
 
     for x in range(0, len(grid) - 2):
         # allready correct
         if grid[y][x] == end[y][x]:
+            # freeze blank tile
+            if end[y][x] == 0:
+                end[y][x] = grid[y][x] = negIndex
+                negIndex -= 1
+
             continue
         # has to be emptied
         if end[y][x] == 0:
             if grid[y + 1][x] != 0:
                 print("HAS TO BE EMPTIED:")
-                movePiece(grid, (y, x), findLastEmpty(grid), findLastEmpty(grid))
+                pos = findLastEmpty(grid)
+                movePiece(grid, (y, x), pos, pos)
             doMove(grid, (y, x), (y + 1, x))  # why this sometimes crashes?
             continue
 
         movePiece(grid, findTile(grid, end[y][x]), (y, x), findLastEmpty(grid))
+
+        # freeze blank tile
+        if end[y][x] == 0:
+            end[y][x] = grid[y][x] = negIndex
+            negIndex -= 1
+
+    # freze last 2 blank tiles:
+    if end[y][len(grid) - 2] == 0:
+        pos = findLastEmpty(grid)
+        end[y][len(grid) - 2] = negIndex
+        grid[pos[0]][pos[1]] = negIndex
+        negIndex -= 1
+    if end[y][len(grid) - 1] == 0:
+        pos = findLastEmpty(grid)
+        end[y][len(grid) - 1] = negIndex
+        grid[pos[0]][pos[1]] = negIndex
+        negIndex -= 1
 
     if (
         grid[y][len(grid) - 2] == end[y][len(grid) - 2]
@@ -206,7 +237,7 @@ def solveRow(grid, end, allowDiagonals, y):
         findTile(grid, end[y][len(grid) - 2]),
         (y, len(grid) - 1),
         findLastEmpty(grid),
-        forceRouter=True
+        forceRouter=True,
     )
     print("MOVING SECOND PIECE")
     movePiece(
@@ -214,55 +245,68 @@ def solveRow(grid, end, allowDiagonals, y):
         findTile(grid, end[y][len(grid) - 1]),
         (y, len(grid) - 1),
         findLastEmpty(grid),
-        forceRouter=True
+        forceRouter=True,
     )
 
 
 # solves fainal two rows
 def solveLastRows(grid, end, allowDiagonals):
+    global negIndex
+    
     for x in range(0, len(grid) - 2):
+        
+        if end[len(grid) - 1][x] == 0:
+            pos = findLastEmpty(grid)
+            end[len(grid) - 1][x] = negIndex
+            grid[pos[0]][pos[1]] = negIndex
+            negIndex -= 1
+            
+        if end[len(grid) - 2][x] == 0:
+            pos = findLastEmpty(grid)
+            end[len(grid) - 2][x] = negIndex
+            grid[pos[0]][pos[1]] = negIndex
+            negIndex -= 1
+        
         if (
             grid[len(grid) - 1][x] == end[len(grid) - 1][x]
             and grid[len(grid) - 2][x] == end[len(grid) - 2][x]
         ):
             continue
-        
-        
+
         # step 0: move pieces to a safe spot:
         movePiece(
             grid,
-            findTile(grid, end[len(grid) - 1][x]),
+            findTile(grid, end[len(grid) - 1][x], special=x),
             (len(grid) - 1, x + 1),
-            findLastEmpty(grid),
+            findLastEmpty(grid, special=x),
         )
-        
+
         movePiece(
             grid,
-            findTile(grid, end[len(grid) - 2][x]),
+            findTile(grid, end[len(grid) - 2][x], special=x),
             (len(grid) - 1, x + 1),
-            findLastEmpty(grid),
+            findLastEmpty(grid, special=x),
         )
 
         # step 1: move top piece
         print("STEP move top piece")
         movePiece(
             grid,
-            findTile(grid, end[len(grid) - 2][x]),
+            findTile(grid, end[len(grid) - 2][x], special=x),
             (len(grid) - 1, x),
-            findLastEmpty(grid),
-            forceRouter=True
+            findLastEmpty(grid, special=x),
+            forceRouter=True,
         )
-        # step 2: move top piece
-        print("STEP move bottim piece")
+        # step 2: move bottom piece
+        print("STEP move bottom piece")
         movePiece(
             grid,
-            findTile(grid, end[len(grid) - 1][x]),
+            findTile(grid, end[len(grid) - 1][x], special=x),
             (len(grid) - 1, x),
-            findLastEmpty(grid),
-            forceRouter=True
+            findLastEmpty(grid, special=x),
+            forceRouter=True,
         )
-
-        return
+        print("FAST EXIT")
 
 
 def solve(start: list[list[int]], end: list[list[int]], allowDiagonals: bool = False):
@@ -278,11 +322,13 @@ def solve(start: list[list[int]], end: list[list[int]], allowDiagonals: bool = F
 
     print("Should be:")
     print(str(end).replace("], ", "],\n "))
-    return
 
     smallSolver(grid, end, allowDiagonals)
     smallSolver(grid, end, allowDiagonals)
     smallSolver(grid, end, allowDiagonals)
+
+    print("Should be:")
+    print(str(end).replace("], ", "],\n "))
 
     print("REACHED:", grid == end)
 
@@ -301,18 +347,20 @@ def smallSolver(grid, end, allowDiagonals):
             # do move
             target = findTile(end, grid[y][x])
 
-            if grid[target[0]][target[1]] != 0:
-                continue  # wait for other piece to free up the spot
+            # if grid[target[0]][target[1]] != 0:
+            #     continue  # wait for other piece to free up the spot
 
             diff = (y - target[0], x - target[1])
             relDiff = abs(diff[0]), abs(diff[1])
             assert relDiff[0] < 2 and relDiff[1] < 2, "Unsolvable configuration"
             # print("reldiff:", relDiff)
 
-            if relDiff == (1, 1) and not allowDiagonals:
-                # print("diff:", diff)
-                a = (y, diff[1])
-                b = (diff[0], x)
+            if relDiff == (1, 1):
+                print("diff:", diff)
+                a = (y, target[1])
+                b = (target[0], x)
+                print("AT:", (y, x))
+                print("CANDIDATES:", a, b)
 
                 if grid[a[0]][a[1]] == 0:
                     doMove(grid, (y, x), a)
@@ -323,5 +371,8 @@ def smallSolver(grid, end, allowDiagonals):
                 else:
                     raise NotImplementedError
                     # TODO: rotation
+
+            if grid[target[0]][target[1]] != 0:
+                continue  # wait for other piece to free up the spot
 
             doMove(grid, (y, x), target)
