@@ -27,7 +27,7 @@ files = sorted(files, key=excelKey)
 for file in files:
     if not file.endswith('.in'):
         continue
-    if not file.startswith('rpk0'):
+    if not file.startswith('rpk2'):
         continue
     
     fileName = file[:-3]

@@ -471,6 +471,10 @@ def smallSolver(grid, end, allowDiagonals, b):
         for k in range(2, 4 * 4):
             pos = sequence[(i + k) % 4]
             gridPos = (pos[0] + len(grid) - 2, pos[1] + len(grid) - 2)
+
+            if gridPos == blank:
+                continue # TODO: find out why, this should be unreachable
+
             doMove(grid, gridPos, blank)
 
             blank = gridPos
