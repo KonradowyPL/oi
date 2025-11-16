@@ -96,12 +96,11 @@ from router import solve
 
 
 if minGrid == minEndGrid:
-    print("TAK")
-    exit(0)
+    sol = []
+else:
+    sol = solve(minGrid, minEndGrid, allowDiagonals)
 
-sol = solve(minGrid, minEndGrid, allowDiagonals)
 print("TAK")
-
 
 moveBfr = []
 
@@ -187,8 +186,8 @@ for move in preMoveBfr:
 for move in moveBfr:
     print(*move)
 # print()
-# for move in reversed(subMoveBfr):
-#     print(*move)
+for move in reversed(subMoveBfr):
+    print(*move)
 
 # print(sol)
 
