@@ -10,13 +10,24 @@ dir = './in/'
 # dir = './testy_han/'
 # dir = './testy/'
 # dir = './testy1/in/'
+dir = "/home/konradowy/Projects/rpk-paczka/tests/in/"
 
+
+def excelKey(label: str) -> int:
+    """Convert Excel-style label (A, B, ..., AA, AB...) to a number."""
+    value = 0
+    for char in label.upper():
+        value = value * 26 + (ord(char) - ord('A') + 1)
+    return value
 
 files = os.listdir(dir)
-files = natsorted(files)
+# files = natsorted(files)
+files = sorted(files, key=excelKey)
 
 for file in files:
     if not file.endswith('.in'):
+        continue
+    if not file.startswith('rpk0'):
         continue
     
     fileName = file[:-3]
@@ -28,8 +39,8 @@ for file in files:
 
     start = time.time()
     result = subprocess.run(
-        ["./a.out"],
-        # ["python", "main.py"],
+        # ["./a.out"],
+        ["python", "main.py"],
         input=fileData,
         capture_output=True,
         text=True,
@@ -42,10 +53,11 @@ for file in files:
         print("Error:")
         print(result.stdout)
         print(result.stderr)
+        print(f"\n\nTest {fileName} failed after {timeDiff}s")
         break
 
     data = result.stdout.strip().split('\n')[0]
-    expected = open((dir + file).replace('in', 'out')).read().strip().split('\n')[0]
+    expected = open((dir + file).replace('.in', '.out').replace('/in', '/out')).read().strip().split('\n')[0]
 
     if expected != data:
         print("Failed:")
@@ -58,6 +70,7 @@ for file in files:
             lineterm="",
         )
         print("\n".join(diff))
+        print(f"\n\nTest {fileName} failed after {timeDiff}s")
         break
 
 

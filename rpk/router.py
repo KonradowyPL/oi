@@ -38,7 +38,11 @@ def sign(n: int):
 
 def doMove(grid, start, end, allowDiagonals: bool = False):
     print(f"doMove from={start} to={end}, {allowDiagonals}", file=sys.stderr)
+
+    # print(str(grid).replace("], ", "],\n "), file=sys.stderr)
+    
     assert not grid[end[0]][end[1]], "Attempt to move to a non-empty tile"
+    # assert grid[start[0]][start[1]] >= 0, f"Attempt to move a frozen tile"
     assert abs(start[0] - end[0]) == 1 or abs(start[1] - end[1]) == 1, "Illegal move"
     assert abs(start[0] - end[0]) + abs(start[1] - end[1]) == 1 or (
         allowDiagonals and abs(start[0] - end[0]) + abs(start[1] - end[1]) == 2
@@ -68,9 +72,9 @@ def movePiece(grid, start, end, blank, forceRouter=False):
     print("Called", start, end, blank, file=sys.stderr)
 
     piece = start
-
+    doX = start[1] != end[1]
     # x movement
-    if start[1] != end[1]:
+    if doX:
         directionX = sign(end[1] - start[1])
         blankGoal = (start[0], start[1] + directionX)
 
@@ -90,9 +94,6 @@ def movePiece(grid, start, end, blank, forceRouter=False):
         piece = blankGoal
         blank = start
 
-        print("piece", piece, file=sys.stderr)
-        print("blank", blank, file=sys.stderr)
-
         sideY = piece[0] - (1 if piece[0] == len(grid) - 1 else -1)
 
         # x loop
@@ -111,18 +112,24 @@ def movePiece(grid, start, end, blank, forceRouter=False):
 
         piece = (start[0], end[1])
         blank = (start[0], end[1] - directionX)
+        
 
     # y movement
     if piece[0] != end[0]:
         directionY = sign(end[0] - piece[0])
         # move blank in front of piece
-        blankGoal = (piece[0] + directionY, piece[1])
-        moveBlank(grid, blank, blankGoal, yFirst=True)
-        blank = blankGoal
+        if doX or directionY != sign(piece[0] - blank[0]) or blank[0] == piece[0]:
+            blankGoal = (piece[0] + directionY, piece[1])
+            moveBlank(grid, blank, blankGoal, yFirst=True)
+            blank = blankGoal
 
-        # move piece forward
-        doMove(grid, piece, blank)
-        piece, blank = blank, piece
+            # move piece forward
+            doMove(grid, piece, blank)
+            piece, blank = blank, piece
+        else:
+            blankGoal = (piece[0] - directionY, piece[1])
+            moveBlank(grid, blank, blankGoal, yFirst=True)
+            blank = blankGoal
 
         sideX = piece[1] - (1 if piece[1] == len(grid) - 1 else -1)
 
@@ -139,6 +146,9 @@ def movePiece(grid, start, end, blank, forceRouter=False):
 
             # move piece into next row
             doMove(grid, (y, piece[1]), (y + directionY, piece[1]))
+            
+    print("movePiece done", file=sys.stderr)
+    
 
 
 def moveBlank(grid, start, end, yFirst=False):
@@ -173,8 +183,10 @@ def solveRow(grid, end, allowDiagonals, y, b):
     print("Solving row", y, file=sys.stderr)
 
     for x in range(0, len(grid) - 2):
+        print("Solving row", y, "collumn", x, file=sys.stderr)
         # allready correct
         if grid[y][x] == end[y][x]:
+            print("piece allready correct", file=sys.stderr)
             # freeze blank tile
             if end[y][x] == 0:
                 end[y][x] = grid[y][x] = negIndex
@@ -185,21 +197,25 @@ def solveRow(grid, end, allowDiagonals, y, b):
         if end[y][x] == 0:
             if grid[y + 1][x] != 0:
                 print("HAS TO BE EMPTIED:", file=sys.stderr)
-                pos = findLastEmpty(grid)
-                movePiece(grid, (y, x), pos, pos)
-                moveBlank(grid, findLastEmpty(grid), (y+1, x))
+                moveBlank(grid, findLastEmpty(grid), (y + 1, x), yFirst=True)
+                # pos = findLastEmpty(grid)
+                # movePiece(grid, (y, x), pos, pos)
             doMove(grid, (y, x), (y + 1, x))
-            continue
 
-        movePiece(grid, findTile(grid, end[y][x]), (y, x), findLastEmpty(grid))
-        # move blank 1 down
-        if not b and findLastEmpty(grid) == (y, x + 1):
-            doMove(grid, (y + 1, x + 1), (y, x + 1))
-
-        # freeze blank tile
-        if end[y][x] == 0:
             end[y][x] = grid[y][x] = negIndex
             negIndex -= 1
+
+            continue
+
+        t = findTile(grid, end[y][x])
+        if t[0] == y + 1:
+            movePiece(grid, t, (y + 2, x), findLastEmpty(grid))
+            t = (y + 2, x)
+
+        movePiece(grid, t, (y, x), findLastEmpty(grid))
+        # move blank 1 down
+        if grid[y][x + 1] == 0:
+            doMove(grid, (y + 1, x + 1), (y, x + 1))
 
     # freze last 2 blank tiles:
     if end[y][len(grid) - 2] == 0:
@@ -218,6 +234,10 @@ def solveRow(grid, end, allowDiagonals, y, b):
         and grid[y][len(grid) - 1] == end[y][len(grid) - 1]
     ):
         return
+
+    p = findLastEmpty(grid)
+    if p[0] == y:
+        doMove(grid, (p[0] + 1, p[1]), p)
 
     # step 0: move remaining pieces to safe spot:
     print("Moving pieces to safe spot", file=sys.stderr)
@@ -260,7 +280,6 @@ def solveLastRows(grid, end, allowDiagonals):
 
     for x in range(0, len(grid) - 2):
         print("solving coll", x, file=sys.stderr)
-
         if end[len(grid) - 1][x] == 0:
             pos = findLastEmpty(grid)
             end[len(grid) - 1][x] = negIndex
@@ -304,6 +323,11 @@ def solveLastRows(grid, end, allowDiagonals):
             findLastEmpty(grid, special=x),
             forceRouter=True,
         )
+
+        if grid[len(grid) - 2][x] == 0:
+            print("STEP--edge case", file=sys.stderr)
+            doMove(grid, (len(grid) - 2, x + 1), (len(grid) - 2, x))
+
         # step 2: move top piece
         print("STEP move top piece", file=sys.stderr)
         movePiece(
@@ -371,40 +395,46 @@ def smallSolver(grid, end, allowDiagonals, b):
         # case: at least two empty cells
         # all positions eaisly reachable
         print("smallSolver case 1", file=sys.stderr)
-        for y in range(len(grid) - 2, len(grid)):
-            for x in range(len(grid) - 2, len(grid)):
-                if grid[y][x] == 0 or grid[y][x] == end[y][x]:
-                    continue
+        for _ in range(2):
+            for y in range(len(grid) - 2, len(grid)):
+                for x in range(len(grid) - 2, len(grid)):
+                    if grid[y][x] == 0 or grid[y][x] == end[y][x]:
+                        continue
 
-                target = findTile(end, grid[y][x])
-
-                diff = (y - target[0], x - target[1])
-                relDiff = abs(diff[0]), abs(diff[1])
-                assert relDiff[0] < 2 and relDiff[1] < 2, "Unsolvable configuration"
-
-                if relDiff == (1, 1):
-                    a = (y, target[1])
-                    b = (target[0], x)
-
-                    if grid[a[0]][a[1]] == 0:
-                        doMove(grid, (y, x), a, allowDiagonals)
-                        y, x = a
-                    elif grid[b[0]][b[1]] == 0:
-                        doMove(grid, (y, x), b, allowDiagonals)
-                        y, x = b
-                    else:
-                        # should be impossible to reach
-                        raise RuntimeError
+                    target = findTile(end, grid[y][x])
 
                     diff = (y - target[0], x - target[1])
                     relDiff = abs(diff[0]), abs(diff[1])
+                    assert relDiff[0] < 2 and relDiff[1] < 2, "Unsolvable configuration"
 
-                if grid[target[0]][target[1]] != 0:
-                    # move target to opposite corner
-                    pos = (target[1] - x + target[0], target[0] - y + target[1])
-                    doMove(grid, target, pos)
+                    if relDiff == (1, 1):
+                        a = (y, target[1])
+                        b = (target[0], x)
 
-                doMove(grid, (y, x), target)
+                        if grid[a[0]][a[1]] == 0:
+                            doMove(grid, (y, x), a, allowDiagonals)
+                            y, x = a
+                        elif grid[b[0]][b[1]] == 0:
+                            doMove(grid, (y, x), b, allowDiagonals)
+                            y, x = b
+                        else:
+                            # should be impossible to reach
+                            raise RuntimeError
+
+                        diff = (y - target[0], x - target[1])
+                        relDiff = abs(diff[0]), abs(diff[1])
+
+                    if grid[target[0]][target[1]] != 0:
+                        # move target to opposite corner
+                        if y == target[0]:
+                            u = len(grid) - 2 if y == len(grid) - 1 else len(grid) - 1
+                            pos = (u, target[1])
+                        else:
+                            u = len(grid) - 2 if x == len(grid) - 1 else len(grid) - 1
+                            pos = (target[0], u)
+                        doMove(grid, target, pos)
+
+                    doMove(grid, (y, x), target)
 
     elif allowDiagonals:
         # case: 1 empty cell, diagonals avaiable
