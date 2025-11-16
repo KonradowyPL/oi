@@ -1,14 +1,16 @@
 #!/bin/fish
 
-#  for inFile in testy_han/in2/*.in
-#     begin
-#         cat $inFile
-#         # python main.py < $inFile
-#         ./a.out < $inFile
-#     end | ./bin/chk
-# end
+ for inFile in /home/konradowy/Projects/rpk-paczka/tests/in/*
+    set outFile (string replace "/tests/in/" "/tests/out/" -- (string replace ".in" ".out" $inFile))
+    echo $inFile
+    begin
+        cat $inFile
+        cat $outFile
+        python main.py < $inFile
+end | /home/konradowy/Projects/rpk-paczka/chk
+end
 
-# exit
+exit
 
 begin
         cat /home/konradowy/Projects/rpk-paczka/tests/in/rpk0g.in
