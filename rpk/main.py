@@ -110,15 +110,51 @@ for move in sol:
     start, end = move
 
     piece = checkerGrid[start[0]][start[1]]
-
-    if start[0] != end[0] and start[1] != end[1]:
-        # diagonal movement
-        raise NotImplementedError
-
     middle = (start[0] + end[0], start[1] + end[1])
+    if start[0] != end[0] and start[1] != end[1]:
+
+        # diagonal movement
+        for y in range(len(checkerGrid) - 1, math.ceil(middle[0] / 2) - 1, -1):
+            for x in range(len(checkerGrid) - 1, math.ceil(middle[1] / 2) - 1, -1):
+                curr = checkerGrid[y][x]
+                if not curr:
+                    continue
+                if y == start[0] and x == start[1]:
+                    continue
+                # moveBfr.append((curr, y * 2 + 2, x * 2 + 1))
+                moveBfr.append((curr, y * 2 + 2, x * 2 + 2))
+
+        for y in range(len(checkerGrid) - 1, middle[0] // 2, -1):
+            curr = checkerGrid[y][middle[1] // 2]
+            moveBfr.append((curr, y * 2 + 2, middle[1] // 2 * 2 + 1))
+
+        for x in range(len(checkerGrid) - 1, middle[1] // 2, -1):
+            curr = checkerGrid[middle[0] // 2][x]
+            moveBfr.append((curr, middle[0] // 2 * 2 + 1, x * 2 + 2))
+
+    # moveBfr.append("-1")
     moveBfr.append((piece, middle[0] + 1, middle[1] + 1))
     moveBfr.append((piece, end[0] * 2 + 1, end[1] * 2 + 1))
+    # moveBfr.append("+1")
 
+    if start[0] != end[0] and start[1] != end[1]:
+        for y in range(math.ceil(middle[0] / 2), len(checkerGrid) - 1):
+            for x in range(math.ceil(middle[0] / 2), len(checkerGrid) - 1):
+                curr = checkerGrid[y][x]
+                if not curr:
+                    continue
+                if y == start[0] and x == start[1]:
+                    continue
+                moveBfr.append((curr, y * 2 + 1, x * 2 + 1))
+
+        for y in range(len(checkerGrid) - 1, middle[0] // 2, -1):
+            curr = checkerGrid[y][middle[1] // 2]
+            moveBfr.append((curr, y * 2 + 2, middle[1] // 2 * 2 + 1))
+
+        for x in range(len(checkerGrid) - 1, middle[1] // 2, -1):
+            curr = checkerGrid[middle[0] // 2][x]
+            moveBfr.append((curr, middle[0] // 2 * 2 + 1, x * 2 + 2))
+        
     checkerGrid[end[0]][end[1]] = checkerGrid[start[0]][start[1]]
     checkerGrid[start[0]][start[1]] = 0
 
@@ -127,10 +163,10 @@ print(len(moveBfr) + len(subMoveBfr) + len(preMoveBfr))
 
 for move in preMoveBfr:
     print(*move)
-print()
+# print()
 for move in moveBfr:
     print(*move)
-print()
+# print()
 for move in reversed(subMoveBfr):
     print(*move)
 
