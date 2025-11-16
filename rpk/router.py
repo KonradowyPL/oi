@@ -5,41 +5,45 @@ negIndex = -1
 tileMap = {}
 moveBuffer = []
 
-grid = []
+grid: list[list[int]] = []
 
-def findTile(tile) -> tuple[int, int]:
+
+def findTile(tile: int) -> tuple[int, int]:
     if tile == 0:
         return findBlank()
 
     return tileMap[tile]
 
-def findBlank(err=True) -> tuple[int, int]:
+
+def findBlank(err: bool = True) -> tuple[int, int]:
     return findTileNonGrid(grid, 0, err)
 
 
-def findTileNonGrid(grid, tile, err=True) -> tuple[int, int]:
-    for y in range(len(grid)):
-        for x in range(len(grid)):
-            if grid[y][x] == tile:
+def findTileNonGrid(
+    nonGrid: list[list[int]], tile: int, err: bool = True
+) -> tuple[int, int]:
+    for y in range(len(nonGrid)):
+        for x in range(len(nonGrid)):
+            if nonGrid[y][x] == tile:
                 return (y, x)
     if err:
         raise RuntimeError
     return None  # pyright:ignore
 
 
+def sign(n: int) -> int:
+    if n > 0:
+        return 1
+    return -1
 
 
-def sign(n: int):
-    if n < 0:
-        return -1
-    return 1
-
-
-def doMove(grid, start, end, allowDiagonals: bool = False, isGrid=True):
-    # print(f"doMove from={start} to={end}, {allowDiagonals} ({isGrid}): {grid[start[0]][start[1]]}", file=sys.stderr)
-
-    # print(str(grid).replace("], ", "],\n "), file=sys.stderr)
-
+def doMove(
+    grid: list[list[int]],
+    start: tuple[int, int],
+    end: tuple[int, int],
+    allowDiagonals: bool = False,
+    isGrid=True,
+):
     assert not grid[end[0]][end[1]], "Attempt to move to a non-empty tile"
     # assert grid[start[0]][start[1]] >= 0, f"Attempt to move a frozen tile"
     assert abs(start[0] - end[0]) == 1 or abs(start[1] - end[1]) == 1, "Illegal move"
@@ -58,14 +62,18 @@ def doMove(grid, start, end, allowDiagonals: bool = False, isGrid=True):
 
     grid[end[0]][end[1]] = grid[start[0]][start[1]]
     grid[start[0]][start[1]] = 0
-    # print(str(grid).replace("], ", "],\n "), file=sys.stderr)
     tileMap[grid[end[0]][end[1]]] = end
-
     if grid[end[0]][end[1]] > 0 and isGrid:
         moveBuffer.append((start, end))
 
 
-def movePiece(grid, start, end, blank, forceRouter=False):
+def movePiece(
+    grid: list[list[int]],
+    start: tuple[int, int],
+    end: tuple[int, int],
+    blank: tuple[int, int],
+    forceRouter: bool = False,
+):
     if start == end:
         return
 
@@ -159,7 +167,14 @@ def movePiece(grid, start, end, blank, forceRouter=False):
     # print("movePiece done", file=sys.stderr)
 
 
-def moveBlank(grid, start, end, yFirst=False, isGrid=True, skip=True):
+def moveBlank(
+    grid: list[list[int]],
+    start: tuple[int, int],
+    end: tuple[int, int],
+    yFirst: bool = False,
+    isGrid: bool = True,
+    skip: bool = True,
+):
     # print(f"moveBlank from {start} to {end}, {skip}, {isGrid}", file=sys.stderr)
     if grid[start[0]][start[1]] != 0:
         raise RuntimeError
@@ -184,7 +199,7 @@ def moveBlank(grid, start, end, yFirst=False, isGrid=True, skip=True):
             doMove(grid, (y + dy, end[1]), (y, end[1]), isGrid=isGrid)
 
 
-def solveRow(grid, end, allowDiagonals, y, b):
+def solveRow(grid: list[list[int]], end: list[list[int]], allowDiagonals, y, b):
     global negIndex
 
     # print("Solving row", y, file=sys.stderr)
@@ -321,7 +336,7 @@ def solveRow(grid, end, allowDiagonals, y, b):
 
 
 # solves fainal two rows
-def solveLastRows(grid, end, allowDiagonals):
+def solveLastRows(grid: list[list[int]], end: list[list[int]], allowDiagonals):
     global negIndex
 
     for x in range(0, len(grid) - 2):
@@ -388,7 +403,9 @@ def solveLastRows(grid, end, allowDiagonals):
         # print("STEP move top piece second time", file=sys.stderr)
         movePiece(
             grid,
-            findTile(end[len(grid) - 1][x],),
+            findTile(
+                end[len(grid) - 1][x],
+            ),
             (len(grid) - 1, x),
             findBlank(),
             forceRouter=True,
@@ -397,7 +414,7 @@ def solveLastRows(grid, end, allowDiagonals):
 
 def solve(start: list[list[int]], end: list[list[int]], allowDiagonals):
     global grid
-    
+
     origEnd = copy.deepcopy(end)
 
     grid = copy.deepcopy(start)
@@ -450,7 +467,7 @@ def solve(start: list[list[int]], end: list[list[int]], allowDiagonals):
 
 
 # solve fainal 2x2 grid
-def smallSolver(grid, end, allowDiagonals, b):
+def smallSolver(grid: list[list[int]], end: list[list[int]], allowDiagonals: bool, b):
     if b:
         # case: at least two empty cells
         # all positions eaisly reachable
