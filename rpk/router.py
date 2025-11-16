@@ -69,6 +69,9 @@ def doMove(grid, start, end, allowDiagonals: bool = False):
 def movePiece(grid, start, end, blank, forceRouter=False):
     if start == end:
         return
+    
+    if grid[blank[0]][blank[1]] != 0:
+        raise RuntimeError
 
     if grid[start[0]][start[1]] == 0 and not forceRouter:
         return moveBlank(grid, start, end)
@@ -78,8 +81,8 @@ def movePiece(grid, start, end, blank, forceRouter=False):
     piece = start
     doX = start[1] != end[1]
     # x movement
+    directionX = sign(end[1] - start[1])
     if doX:
-        directionX = sign(end[1] - start[1])
         blankGoal = (start[0], start[1] + directionX)
 
         # edge case: blank and start have the same y pos
@@ -123,7 +126,19 @@ def movePiece(grid, start, end, blank, forceRouter=False):
     if piece[0] != end[0]:
         directionY = sign(end[0] - piece[0])
         # move blank in front of piece
-        if doX or directionY != sign(piece[0] - blank[0]) or blank[0] == piece[0]:
+        if doX or blank[0] == piece[0]:
+            blankGoal = (piece[0] + directionY, piece[1])
+            moveBlank(grid, blank, blankGoal, yFirst=True)
+            blank = blankGoal
+
+            # move piece forward
+            doMove(grid, piece, blank)
+            piece, blank = blank, piece
+        elif directionY != sign(blank[0] - piece[0]):
+            blankGoal = (piece[0], piece[1] + sign(blank[1] - piece[1]))
+            moveBlank(grid, blank, blankGoal)
+            blank = blankGoal
+            
             blankGoal = (piece[0] + directionY, piece[1])
             moveBlank(grid, blank, blankGoal, yFirst=True)
             blank = blankGoal
@@ -132,7 +147,7 @@ def movePiece(grid, start, end, blank, forceRouter=False):
             doMove(grid, piece, blank)
             piece, blank = blank, piece
         else:
-            blankGoal = (piece[0] - directionY, piece[1])
+            blankGoal = (piece[0] + directionY, piece[1])
             moveBlank(grid, blank, blankGoal, yFirst=True)
             blank = blankGoal
 
@@ -156,12 +171,12 @@ def movePiece(grid, start, end, blank, forceRouter=False):
 
 
 def moveBlank(grid, start, end, yFirst=False):
+    print(f"moveBlank from {start} to {end}", file=sys.stderr)
     if grid[start[0]][start[1]] != 0:
         raise RuntimeError
     if grid[end[0]][end[1]] == 0:
         return
 
-    print(f"moveBlank from {start} to {end}", file=sys.stderr)
 
     dx = sign(end[1] - start[1])
     dy = sign(end[0] - start[0])
