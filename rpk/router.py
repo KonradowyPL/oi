@@ -9,11 +9,11 @@ grid = []
 
 def findTile(tile) -> tuple[int, int]:
     if tile == 0:
-        return findBlank(grid)
+        return findBlank()
 
     return tileMap[tile]
 
-def findBlank(grid, err=True) -> tuple[int, int]:
+def findBlank(err=True) -> tuple[int, int]:
     return findTileNonGrid(grid, 0, err)
 
 
@@ -206,7 +206,7 @@ def solveRow(grid, end, allowDiagonals, y, b):
         if end[y][x] == 0:
             if grid[y + 1][x] != 0:
                 # print("HAS TO BE EMPTIED:", file=sys.stderr)
-                moveBlank(grid, findBlank(grid), (y + 1, x), yFirst=True)
+                moveBlank(grid, findBlank(), (y + 1, x), yFirst=True)
                 # pos = findLastEmpty(grid)
                 # movePiece(grid, (y, x), pos, pos)
             doMove(grid, (y, x), (y + 1, x))
@@ -218,7 +218,7 @@ def solveRow(grid, end, allowDiagonals, y, b):
 
             continue
 
-        p = findBlank(grid)
+        p = findBlank()
         if p[0] == y:
             doMove(grid, (p[0] + 1, p[1]), p)
             p = (p[0] + 1, p[1])
@@ -229,7 +229,7 @@ def solveRow(grid, end, allowDiagonals, y, b):
             movePiece(grid, t, (y + 2, x), p)
             t = (y + 2, x)
 
-        p = findBlank(grid)
+        p = findBlank()
         if p[0] == y:
             doMove(grid, (p[0] + 1, p[1]), p)
             p = (p[0] + 1, p[1])
@@ -243,14 +243,14 @@ def solveRow(grid, end, allowDiagonals, y, b):
 
     # freze last 2 blank tiles:
     if end[y][len(grid) - 2] == 0:
-        pos = findBlank(grid)
+        pos = findBlank()
         end[y][len(grid) - 2] = negIndex
         grid[pos[0]][pos[1]] = negIndex
         tileMap[negIndex] = pos
 
         negIndex -= 1
     if end[y][len(grid) - 1] == 0:
-        pos = findBlank(grid)
+        pos = findBlank()
         end[y][len(grid) - 1] = negIndex
         grid[pos[0]][pos[1]] = negIndex
         tileMap[negIndex] = pos
@@ -262,7 +262,7 @@ def solveRow(grid, end, allowDiagonals, y, b):
     ):
         return
 
-    p = findBlank(grid)
+    p = findBlank()
     if p[0] == y:
         doMove(grid, (p[0] + 1, p[1]), p)
         p = (p[0] + 1, p[1])
@@ -276,7 +276,7 @@ def solveRow(grid, end, allowDiagonals, y, b):
         p,
     )
 
-    p = findBlank(grid)
+    p = findBlank()
     if p[0] == y:
         doMove(grid, (p[0] + 1, p[1]), p)
         p = (p[0] + 1, p[1])
@@ -289,7 +289,7 @@ def solveRow(grid, end, allowDiagonals, y, b):
         p,
     )
 
-    p = findBlank(grid)
+    p = findBlank()
     if p[0] == y:
         doMove(grid, (p[0] + 1, p[1]), p)
         p = (p[0] + 1, p[1])
@@ -305,7 +305,7 @@ def solveRow(grid, end, allowDiagonals, y, b):
         forceRouter=True,
     )
 
-    p = findBlank(grid)
+    p = findBlank()
     if p[0] == y:
         doMove(grid, (p[0] + 1, p[1]), p)
         p = (p[0] + 1, p[1])
@@ -327,14 +327,14 @@ def solveLastRows(grid, end, allowDiagonals):
     for x in range(0, len(grid) - 2):
         # print("solving coll", x, file=sys.stderr)
         if end[len(grid) - 1][x] == 0:
-            pos = findBlank(grid)
+            pos = findBlank()
             end[len(grid) - 1][x] = negIndex
             grid[pos[0]][pos[1]] = negIndex
             tileMap[negIndex] = pos
             negIndex -= 1
 
         if end[len(grid) - 2][x] == 0:
-            pos = findBlank(grid)
+            pos = findBlank()
             end[len(grid) - 2][x] = negIndex
             grid[pos[0]][pos[1]] = negIndex
             tileMap[negIndex] = pos
@@ -352,14 +352,14 @@ def solveLastRows(grid, end, allowDiagonals):
             grid,
             findTile(end[len(grid) - 2][x]),
             (len(grid) - 1, x + 2),
-            findBlank(grid),
+            findBlank(),
         )
 
         movePiece(
             grid,
             findTile(end[len(grid) - 1][x]),
             (len(grid) - 1, x + 2),
-            findBlank(grid),
+            findBlank(),
         )
 
         # step 1: move bottom piece
@@ -368,7 +368,7 @@ def solveLastRows(grid, end, allowDiagonals):
             grid,
             findTile(end[len(grid) - 2][x]),
             (len(grid) - 1, x),
-            findBlank(grid),
+            findBlank(),
             forceRouter=True,
         )
 
@@ -382,7 +382,7 @@ def solveLastRows(grid, end, allowDiagonals):
             grid,
             findTile(end[len(grid) - 1][x]),
             (len(grid) - 1, x + 1),
-            findBlank(grid),
+            findBlank(),
             forceRouter=True,
         )
         # print("STEP move top piece second time", file=sys.stderr)
@@ -390,7 +390,7 @@ def solveLastRows(grid, end, allowDiagonals):
             grid,
             findTile(end[len(grid) - 1][x],),
             (len(grid) - 1, x),
-            findBlank(grid),
+            findBlank(),
             forceRouter=True,
         )
 
@@ -405,10 +405,10 @@ def solve(start: list[list[int]], end: list[list[int]], allowDiagonals):
     # print(str(grid).replace("], ", "],\n "), file=sys.stderr)
 
     # find two blanks and move them to the bottom-right edge
-    a = findBlank(end)
+    a = findTileNonGrid(end, 0)
     moveBlank(end, a, (len(grid) - 1, len(grid) - 1), False, False, skip=False)
     end[len(grid) - 1][len(grid) - 1] = -1
-    b = findBlank(end, err=False)
+    b = findTileNonGrid(end, 0, err=False)
     if b:
         moveBlank(end, b, (len(grid) - 2, len(grid) - 1), False, False, skip=False)
     a2 = findTileNonGrid(end, -1)
@@ -511,7 +511,7 @@ def smallSolver(grid, end, allowDiagonals, b):
                 if grid[target[0]][target[1]] == 0:
                     doMove(grid, (y, x), target, True)
                     continue
-                blank = findBlank(grid)
+                blank = findBlank()
                 doMove(grid, target, blank, True)
                 doMove(grid, (y, x), target, True)
 
@@ -519,7 +519,7 @@ def smallSolver(grid, end, allowDiagonals, b):
         # rotate
         # possibly unsolvable
         # print("smallSolver case 3", file=sys.stderr)
-        blank = findBlank(grid)
+        blank = findBlank()
         rel = (len(grid) - 1 - blank[0], len(grid) - 1 - blank[0])
 
         sequence = [(0, 0), (1, 0), (1, 1), (0, 1)]
