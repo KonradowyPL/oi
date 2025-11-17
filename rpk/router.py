@@ -102,6 +102,7 @@ def moveBlank(
         moveX(startY)
         moveY(endX)
 
+
 def movePiece(
     start: tuple[int, int],
     end: tuple[int, int],
@@ -124,7 +125,7 @@ def movePiece(
         return moveBlank(grid, start, end)
 
     piece = start
-    doX = (startX != endX)
+    doX = startX != endX
     directionX = sign(endX - startX)
 
     # X MOVEMENT
@@ -210,58 +211,64 @@ def movePiece(
 def solveRow(y: int):
     global negIndex
 
+    def ensureBlankNotOnRow(y):
+        p = findBlank()
+        if p[0] == y:
+            doMove((p[0] + 1, p[1]), p)
+            return (p[0] + 1, p[1])
+        return p
+
+    def freezeTileAt(y, x):
+        global negIndex
+        pos = (y, x)
+        endGrid[y][x] = negIndex
+        grid[y][x] = negIndex
+        tileMap[negIndex] = pos
+        negIndex -= 1
+
     for x in range(0, s - 2):
-        # allready correct
+
+        # already correct
         if grid[y][x] == endGrid[y][x]:
-            # freeze blank tile
             if endGrid[y][x] == 0:
-                endGrid[y][x] = grid[y][x] = negIndex
-                tileMap[negIndex] = (y, x)
-                negIndex -= 1
+                freezeTileAt(y, x)
             continue
 
         # has to be emptied
         if endGrid[y][x] == 0:
+            # empty out tile below
             if grid[y + 1][x] != 0:
                 moveBlank(grid, findBlank(), (y + 1, x), yFirst=True)
+
             doMove((y, x), (y + 1, x))
-
-            endGrid[y][x] = grid[y][x] = negIndex
-            tileMap[negIndex] = (y, x)
-
-            negIndex -= 1
-
+            freezeTileAt(y, x)
             continue
 
-        p = findBlank()
-        if p[0] == y:
-            doMove((p[0] + 1, p[1]), p)
-            p = (p[0] + 1, p[1])
-
+        p = ensureBlankNotOnRow(y)
         t = findTile(endGrid[y][x])
 
+        # edge case: tile is directly below
         if t[0] == y + 1:
             movePiece(t, (y + 2, x), p)
             t = (y + 2, x)
 
-        p = findBlank()
-        if p[0] == y:
-            doMove((p[0] + 1, p[1]), p)
-            p = (p[0] + 1, p[1])
+        p = ensureBlankNotOnRow(y)
 
+        # route the tile into position
         movePiece(t, (y, x), p)
-        # move blank 1 down
+
+        # edge case: tile directly to the right
         if grid[y][x + 1] == 0:
             doMove((y + 1, x + 1), (y, x + 1))
 
-    # freze last 2 blank tiles:
+    # freeze last 2 tiles if blank
     if endGrid[y][s - 2] == 0:
         pos = findBlank()
         endGrid[y][s - 2] = negIndex
         grid[pos[0]][pos[1]] = negIndex
         tileMap[negIndex] = pos
-
         negIndex -= 1
+
     if endGrid[y][s - 1] == 0:
         pos = findBlank()
         endGrid[y][s - 1] = negIndex
@@ -269,117 +276,79 @@ def solveRow(y: int):
         tileMap[negIndex] = pos
         negIndex -= 1
 
+    # allready correct
     if grid[y][s - 2] == endGrid[y][s - 2] and grid[y][s - 1] == endGrid[y][s - 1]:
         return
 
-    p = findBlank()
-    if p[0] == y:
-        doMove((p[0] + 1, p[1]), p)
-        p = (p[0] + 1, p[1])
+    # solve the last 2 tiles of the row
 
-    # step 0: move remaining pieces to safe spot:
-    movePiece(
-        findTile(endGrid[y][s - 2]),
-        (y + 2, s - 1),
-        p,
-    )
+    # Step 0: move remaining pieces to safe location
+    p = ensureBlankNotOnRow(y)
+    movePiece(findTile(endGrid[y][s - 2]), (y + 2, s - 1), p)
 
-    p = findBlank()
-    if p[0] == y:
-        doMove((p[0] + 1, p[1]), p)
-        p = (p[0] + 1, p[1])
+    p = ensureBlankNotOnRow(y)
+    movePiece(findTile(endGrid[y][s - 1]), (y + 2, s - 1), p)
 
-    movePiece(
-        findTile(endGrid[y][s - 1]),
-        (y + 2, s - 1),
-        p,
-    )
+    # Step 1: move each piece into final position using force routing
+    p = ensureBlankNotOnRow(y)
+    movePiece(findTile(endGrid[y][s - 2]), (y, s - 1), p, forceRouter=True)
 
-    p = findBlank()
-    if p[0] == y:
-        doMove((p[0] + 1, p[1]), p)
-        p = (p[0] + 1, p[1])
-
-    # step 1: move pieces to the correct place
-    movePiece(
-        findTile(endGrid[y][s - 2]),
-        (y, s - 1),
-        p,
-        forceRouter=True,
-    )
-
-    p = findBlank()
-    if p[0] == y:
-        doMove((p[0] + 1, p[1]), p)
-        p = (p[0] + 1, p[1])
-
-    movePiece(
-        findTile(endGrid[y][s - 1]),
-        (y, s - 1),
-        p,
-        forceRouter=True,
-    )
+    p = ensureBlankNotOnRow(y)
+    movePiece(findTile(endGrid[y][s - 1]), (y, s - 1), p, forceRouter=True)
 
 
 # solves fainal two rows
 def solveLastRows():
     global negIndex
 
+    last = s - 1
+    second = s - 2
+
+    def freezeIfBlank(row: int, col: int):
+        global negIndex
+        if endGrid[row][col] == 0:
+            pos = findBlank()
+            endGrid[row][col] = negIndex
+            grid[pos[0]][pos[1]] = negIndex
+            tileMap[negIndex] = pos
+            negIndex -= 1
+
+    def bothCorrect(col: int):
+        return (
+            grid[last][col] == endGrid[last][col]
+            and grid[second][col] == endGrid[second][col]
+        )
+
+    # solve columns left to right, except last two
     for x in range(0, s - 2):
-        if endGrid[s - 1][x] == 0:
-            pos = findBlank()
-            endGrid[s - 1][x] = negIndex
-            grid[pos[0]][pos[1]] = negIndex
-            tileMap[negIndex] = pos
-            negIndex -= 1
 
-        if endGrid[s - 2][x] == 0:
-            pos = findBlank()
-            endGrid[s - 2][x] = negIndex
-            grid[pos[0]][pos[1]] = negIndex
-            tileMap[negIndex] = pos
-            negIndex -= 1
+        # freeze blanks if needed
+        freezeIfBlank(last, x)
+        freezeIfBlank(second, x)
 
-        if grid[s - 1][x] == endGrid[s - 1][x] and grid[s - 2][x] == endGrid[s - 2][x]:
+        # already correct
+        if bothCorrect(x):
             continue
 
-        # step 0: move pieces to a safe spot:
+        # step 0: move both target tiles to a safe area
+        movePiece(findTile(endGrid[second][x]), (last, x + 2), findBlank())
+        movePiece(findTile(endGrid[last][x]), (last, x + 2), findBlank())
+
+        # step 1: place the bottom (second row) tile
         movePiece(
-            findTile(endGrid[s - 2][x]),
-            (s - 1, x + 2),
-            findBlank(),
+            findTile(endGrid[second][x]), (last, x), findBlank(), forceRouter=True
         )
 
-        movePiece(
-            findTile(endGrid[s - 1][x]),
-            (s - 1, x + 2),
-            findBlank(),
-        )
+        # edge case: blank is aboce
+        if grid[second][x] == 0:
+            doMove((second, x + 1), (second, x))
 
-        # step 1: move bottom piece
+        # step 2: place the top (last row) tile
         movePiece(
-            findTile(endGrid[s - 2][x]),
-            (s - 1, x),
-            findBlank(),
-            forceRouter=True,
+            findTile(endGrid[last][x]), (last, x + 1), findBlank(), forceRouter=True
         )
+        movePiece(findTile(endGrid[last][x]), (last, x), findBlank(), forceRouter=True)
 
-        if grid[s - 2][x] == 0:
-            doMove((s - 2, x + 1), (s - 2, x))
-
-        # step 2: move top piece
-        movePiece(
-            findTile(endGrid[s - 1][x]),
-            (s - 1, x + 1),
-            findBlank(),
-            forceRouter=True,
-        )
-        movePiece(
-            findTile(endGrid[s - 1][x]),
-            (s - 1, x),
-            findBlank(),
-            forceRouter=True,
-        )
 
 
 def solve(start: list[list[int]], _end: list[list[int]], allowDiagonals):
