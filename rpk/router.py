@@ -39,13 +39,14 @@ def sign(n: int) -> int:
 
 
 def doMove(
-    grid: list[list[int]],
     start: tuple[int, int],
     end: tuple[int, int],
     allowDiagonals: bool = False,
-    isGrid=True,
+    _grid: list[list[int]] = None,  # pytight:ignore
 ):
-    assert not grid[end[0]][end[1]], "Attempt to move to a non-empty tile"
+    if _grid is None:
+        _grid = grid
+    assert not _grid[end[0]][end[1]], "Attempt to move to a non-empty tile"
     assert abs(start[0] - end[0]) == 1 or abs(start[1] - end[1]) == 1, "Illegal move"
     assert abs(start[0] - end[0]) + abs(start[1] - end[1]) == 1 or (
         allowDiagonals and abs(start[0] - end[0]) + abs(start[1] - end[1]) == 2
@@ -55,10 +56,10 @@ def doMove(
     ), "Illegal start pos"
     assert end[0] >= 0 and end[0] < s and end[1] >= 0 and end[1] < s, "Illegal end pos"
 
-    grid[end[0]][end[1]] = grid[start[0]][start[1]]
-    grid[start[0]][start[1]] = 0
-    tileMap[grid[end[0]][end[1]]] = end
-    if grid[end[0]][end[1]] > 0 and isGrid:
+    _grid[end[0]][end[1]] = _grid[start[0]][start[1]]
+    _grid[start[0]][start[1]] = 0
+    tileMap[_grid[end[0]][end[1]]] = end
+    if _grid[end[0]][end[1]] > 0 and grid is _grid:
         moveBuffer.append((start, end))
 
 
@@ -69,7 +70,10 @@ def moveBlank(
     yFirst: bool = False,
     isGrid: bool = True,
     skip: bool = True,
+    _grid: list[list[int]] = None,
 ):
+    if _grid is None:
+        _grid = grid
     if grid[start[0]][start[1]] != 0:
         raise RuntimeError
     if grid[end[0]][end[1]] == 0 and skip:
@@ -80,17 +84,17 @@ def moveBlank(
 
     if yFirst:
         for y in range(start[0], end[0], dy):
-            doMove(grid, (y + dy, start[1]), (y, start[1]), isGrid=isGrid)
+            doMove((y + dy, start[1]), (y, start[1]), _grid=_grid)
 
         for x in range(start[1], end[1], dx):
-            doMove(grid, (end[0], x + dx), (end[0], x), isGrid=isGrid)
+            doMove((end[0], x + dx), (end[0], x), _grid=_grid)
 
     else:
         for x in range(start[1], end[1], dx):
-            doMove(grid, (start[0], x + dx), (start[0], x), isGrid=isGrid)
+            doMove((start[0], x + dx), (start[0], x), _grid=_grid)
 
         for y in range(start[0], end[0], dy):
-            doMove(grid, (y + dy, end[1]), (y, end[1]), isGrid=isGrid)
+            doMove((y + dy, end[1]), (y, end[1]), _grid=_grid)
 
 
 def movePiece(
@@ -124,7 +128,7 @@ def movePiece(
             blank = preGoal
 
         moveBlank(grid, blank, blankGoal)
-        doMove(grid, start, blankGoal)
+        doMove(start, blankGoal)
 
         piece = blankGoal
         blank = start
@@ -135,15 +139,15 @@ def movePiece(
         for x in range(piece[1], end[1], directionX):
 
             # collapse tunnel
-            doMove(grid, (sideY, x - directionX), (piece[0], x - directionX))
+            doMove((sideY, x - directionX), (piece[0], x - directionX))
 
             # reshuffle
-            doMove(grid, (sideY, x), (sideY, x - directionX))
-            doMove(grid, (sideY, x + directionX), (sideY, x))
-            doMove(grid, (piece[0], x + directionX), (sideY, x + directionX))
+            doMove((sideY, x), (sideY, x - directionX))
+            doMove((sideY, x + directionX), (sideY, x))
+            doMove((piece[0], x + directionX), (sideY, x + directionX))
 
             # move piece into next column
-            doMove(grid, (piece[0], x), (piece[0], x + directionX))
+            doMove((piece[0], x), (piece[0], x + directionX))
 
         piece = (start[0], end[1])
         blank = (start[0], end[1] - directionX)
@@ -166,22 +170,22 @@ def movePiece(
         blank = blankGoal
 
         # move piece forward
-        doMove(grid, piece, blank)
+        doMove(piece, blank)
         piece, blank = blank, piece
 
         # y loop
         for y in range(piece[0], end[0], directionY):
 
             # collapse tunnel
-            doMove(grid, (y - directionY, sideX), (y - directionY, piece[1]))
+            doMove((y - directionY, sideX), (y - directionY, piece[1]))
 
             # reshuffle
-            doMove(grid, (y, sideX), (y - directionY, sideX))
-            doMove(grid, (y + directionY, sideX), (y, sideX))
-            doMove(grid, (y + directionY, piece[1]), (y + directionY, sideX))
+            doMove((y, sideX), (y - directionY, sideX))
+            doMove((y + directionY, sideX), (y, sideX))
+            doMove((y + directionY, piece[1]), (y + directionY, sideX))
 
             # move piece into next row
-            doMove(grid, (y, piece[1]), (y + directionY, piece[1]))
+            doMove((y, piece[1]), (y + directionY, piece[1]))
 
 
 def solveRow(y: int):
@@ -201,7 +205,7 @@ def solveRow(y: int):
         if endGrid[y][x] == 0:
             if grid[y + 1][x] != 0:
                 moveBlank(grid, findBlank(), (y + 1, x), yFirst=True)
-            doMove(grid, (y, x), (y + 1, x))
+            doMove((y, x), (y + 1, x))
 
             endGrid[y][x] = grid[y][x] = negIndex
             tileMap[negIndex] = (y, x)
@@ -212,7 +216,7 @@ def solveRow(y: int):
 
         p = findBlank()
         if p[0] == y:
-            doMove(grid, (p[0] + 1, p[1]), p)
+            doMove((p[0] + 1, p[1]), p)
             p = (p[0] + 1, p[1])
 
         t = findTile(endGrid[y][x])
@@ -223,13 +227,13 @@ def solveRow(y: int):
 
         p = findBlank()
         if p[0] == y:
-            doMove(grid, (p[0] + 1, p[1]), p)
+            doMove((p[0] + 1, p[1]), p)
             p = (p[0] + 1, p[1])
 
         movePiece(t, (y, x), p)
         # move blank 1 down
         if grid[y][x + 1] == 0:
-            doMove(grid, (y + 1, x + 1), (y, x + 1))
+            doMove((y + 1, x + 1), (y, x + 1))
 
     # freze last 2 blank tiles:
     if endGrid[y][s - 2] == 0:
@@ -251,7 +255,7 @@ def solveRow(y: int):
 
     p = findBlank()
     if p[0] == y:
-        doMove(grid, (p[0] + 1, p[1]), p)
+        doMove((p[0] + 1, p[1]), p)
         p = (p[0] + 1, p[1])
 
     # step 0: move remaining pieces to safe spot:
@@ -263,7 +267,7 @@ def solveRow(y: int):
 
     p = findBlank()
     if p[0] == y:
-        doMove(grid, (p[0] + 1, p[1]), p)
+        doMove((p[0] + 1, p[1]), p)
         p = (p[0] + 1, p[1])
 
     movePiece(
@@ -274,7 +278,7 @@ def solveRow(y: int):
 
     p = findBlank()
     if p[0] == y:
-        doMove(grid, (p[0] + 1, p[1]), p)
+        doMove((p[0] + 1, p[1]), p)
         p = (p[0] + 1, p[1])
 
     # step 1: move pieces to the correct place
@@ -287,7 +291,7 @@ def solveRow(y: int):
 
     p = findBlank()
     if p[0] == y:
-        doMove(grid, (p[0] + 1, p[1]), p)
+        doMove((p[0] + 1, p[1]), p)
         p = (p[0] + 1, p[1])
 
     movePiece(
@@ -299,7 +303,7 @@ def solveRow(y: int):
 
 
 # solves fainal two rows
-def solveLastRows(grid: list[list[int]]):
+def solveLastRows():
     global negIndex
 
     for x in range(0, s - 2):
@@ -342,7 +346,7 @@ def solveLastRows(grid: list[list[int]]):
         )
 
         if grid[s - 2][x] == 0:
-            doMove(grid, (s - 2, x + 1), (s - 2, x))
+            doMove((s - 2, x + 1), (s - 2, x))
 
         # step 2: move top piece
         movePiece(
@@ -372,7 +376,10 @@ def solve(start: list[list[int]], _end: list[list[int]], allowDiagonals):
     # presolve
     # find two blanks and move them to the bottom-right edge
     firstBlank = findTileNonGrid(endGrid, 0)
-    moveBlank(endGrid, firstBlank, (s - 1, s - 1), False, False, skip=False)
+
+    moveBlank(
+        endGrid, firstBlank, (s - 1, s - 1), False, False, skip=False, _grid=endGrid
+    )
     endGrid[s - 1][s - 1] = -1
     secondBlank = findTileNonGrid(endGrid, 0, err=False)
     if secondBlank:
@@ -382,6 +389,7 @@ def solve(start: list[list[int]], _end: list[list[int]], allowDiagonals):
             (s - 2, s - 1),
             isGrid=False,
             skip=False,
+            _grid=endGrid,
         )
     firstBlankPos = findTileNonGrid(endGrid, -1)
     endGrid[firstBlankPos[0]][firstBlankPos[1]] = 0
@@ -396,18 +404,20 @@ def solve(start: list[list[int]], _end: list[list[int]], allowDiagonals):
         solveRow(y)
 
     # slove last two rows
-    solveLastRows(grid)
+    solveLastRows()
 
     # solve fainal 2x2 square
-    smallSolver(grid, endGrid, allowDiagonals, bool(secondBlank))
+    smallSolver(allowDiagonals, bool(secondBlank))
 
     # integrity check
     assert grid == endGrid
 
     # revert presolve moves
     if secondBlank:
-        moveBlank(grid, (s - 2, s - 1), secondBlank, yFirst=True, skip=False)
-    moveBlank(grid, (s - 1, s - 1), firstBlank, yFirst=True, skip=False)
+        moveBlank(
+            grid, (s - 2, s - 1), secondBlank, yFirst=True, skip=False, _grid=grid
+        )
+    moveBlank(grid, (s - 1, s - 1), firstBlank, yFirst=True, skip=False, _grid=grid)
 
     grid = list(map(lambda x: list(map(lambda y: y if y > 0 else 0, x)), grid))
     # intergrity check v2
@@ -417,19 +427,17 @@ def solve(start: list[list[int]], _end: list[list[int]], allowDiagonals):
 
 
 # solve fainal 2x2 grid
-def smallSolver(
-    grid: list[list[int]], end: list[list[int]], allowDiagonals: bool, secondBlank: bool
-):
+def smallSolver(allowDiagonals: bool, secondBlank: bool):
     if secondBlank:
         # case: at least two empty cells
         # all positions eaisly reachable
         for _ in range(2):
             for y in range(s - 2, s):
                 for x in range(s - 2, s):
-                    if grid[y][x] == 0 or grid[y][x] == end[y][x]:
+                    if grid[y][x] == 0 or grid[y][x] == endGrid[y][x]:
                         continue
 
-                    target = findTileNonGrid(end, grid[y][x])
+                    target = findTileNonGrid(endGrid, grid[y][x])
 
                     diff = (y - target[0], x - target[1])
                     relDiff = abs(diff[0]), abs(diff[1])
@@ -440,10 +448,10 @@ def smallSolver(
                         b = (target[0], x)
 
                         if grid[a[0]][a[1]] == 0:
-                            doMove(grid, (y, x), a, allowDiagonals)
+                            doMove((y, x), a, allowDiagonals)
                             y, x = a
                         elif grid[b[0]][b[1]] == 0:
-                            doMove(grid, (y, x), b, allowDiagonals)
+                            doMove((y, x), b, allowDiagonals)
                             y, x = b
                         else:
                             # should be impossible to reach
@@ -460,26 +468,25 @@ def smallSolver(
                         else:
                             u = s - 2 if x == s - 1 else s - 1
                             pos = (target[0], u)
-                        doMove(grid, target, pos)
-
-                    doMove(grid, (y, x), target)
+                        doMove(target, pos)
+                    doMove((y, x), target, _grid=grid)
 
     elif allowDiagonals:
         # case: 1 empty cell, diagonals avaiable
         # has to be possible
         for y in range(s - 2, s):
             for x in range(s - 2, s):
-                if grid[y][x] == 0 or grid[y][x] == end[y][x]:
+                if grid[y][x] == 0 or grid[y][x] == endGrid[y][x]:
                     continue
 
-                target = findTileNonGrid(end, grid[y][x])
+                target = findTileNonGrid(endGrid, grid[y][x])
 
                 if grid[target[0]][target[1]] == 0:
-                    doMove(grid, (y, x), target, True)
+                    doMove((y, x), target, True)
                     continue
                 blank = findBlank()
-                doMove(grid, target, blank, True)
-                doMove(grid, (y, x), target, True)
+                doMove(target, blank, True)
+                doMove((y, x), target, True)
 
     else:
         # rotate
@@ -497,14 +504,14 @@ def smallSolver(
             if gridPos == blank:
                 continue  # TODO: find out why, this should be unreachable
 
-            doMove(grid, gridPos, blank)
+            doMove(gridPos, blank)
 
             blank = gridPos
 
             if (
-                grid[s - 1][s - 1] == end[s - 1][s - 1]
-                and grid[s - 2][s - 1] == end[s - 2][s - 1]
-                and grid[s - 1][s - 2] == end[s - 1][s - 2]
-                and grid[s - 2][s - 2] == end[s - 2][s - 2]
+                grid[s - 1][s - 1] == endGrid[s - 1][s - 1]
+                and grid[s - 2][s - 1] == endGrid[s - 2][s - 1]
+                and grid[s - 1][s - 2] == endGrid[s - 1][s - 2]
+                and grid[s - 2][s - 2] == endGrid[s - 2][s - 2]
             ):
                 return
