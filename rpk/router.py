@@ -42,10 +42,10 @@ def doMove(
     start: tuple[int, int],
     end: tuple[int, int],
     allowDiagonals: bool = False,
-    _grid: list[list[int]] = None,  # pytight:ignore
+    _grid: list[list[int]] = None,  # pyright:ignore
 ):
     if _grid is None:
-        _grid = grid
+        _grid = grid  # python schenanigans
     assert not _grid[end[0]][end[1]], "Attempt to move to a non-empty tile"
     assert abs(start[0] - end[0]) == 1 or abs(start[1] - end[1]) == 1, "Illegal move"
     assert abs(start[0] - end[0]) + abs(start[1] - end[1]) == 1 or (
@@ -68,34 +68,39 @@ def moveBlank(
     start: tuple[int, int],
     end: tuple[int, int],
     yFirst: bool = False,
-    isGrid: bool = True,
     skip: bool = True,
-    _grid: list[list[int]] = None,
+    _grid: list[list[int]] = None,  # pyright:ignore
 ):
+    # Default grid reference
     if _grid is None:
         _grid = grid
-    if grid[start[0]][start[1]] != 0:
-        raise RuntimeError
-    if grid[end[0]][end[1]] == 0 and skip:
-        return
 
-    dx = sign(end[1] - start[1])
-    dy = sign(end[0] - start[0])
+    startY, startX = start
+    endY, endX = end
+
+    if grid[startY][startX] != 0:
+        raise RuntimeError("Start position must contain the blank (0).")
+
+    if grid[endY][endX] == 0 and skip:
+        return  # Already there
+
+    dx = sign(endX - startX)
+    dy = sign(endY - startY)
+
+    def moveX(y: int):
+        for x in range(startX, endX, dx):
+            doMove((y, x + dx), (y, x), _grid=_grid)
+
+    def moveY(x: int):
+        for y in range(startY, endY, dy):
+            doMove((y + dy, x), (y, x), _grid=_grid)
 
     if yFirst:
-        for y in range(start[0], end[0], dy):
-            doMove((y + dy, start[1]), (y, start[1]), _grid=_grid)
-
-        for x in range(start[1], end[1], dx):
-            doMove((end[0], x + dx), (end[0], x), _grid=_grid)
-
+        moveY(startX)
+        moveX(endY)
     else:
-        for x in range(start[1], end[1], dx):
-            doMove((start[0], x + dx), (start[0], x), _grid=_grid)
-
-        for y in range(start[0], end[0], dy):
-            doMove((y + dy, end[1]), (y, end[1]), _grid=_grid)
-
+        moveX(startY)
+        moveY(endX)
 
 def movePiece(
     start: tuple[int, int],
@@ -106,42 +111,50 @@ def movePiece(
     if start == end:
         return
 
-    if grid[blank[0]][blank[1]] != 0:
-        raise RuntimeError
+    startY, startX = start
+    endY, endX = end
+    blankY, blankX = blank
 
-    if grid[start[0]][start[1]] == 0 and not forceRouter:
+    # blank must actually be blank
+    if grid[blankY][blankX] != 0:
+        raise RuntimeError("Blank position must contain 0.")
+
+    # if piece is blank and routing is not forced, just move the blank itself
+    if grid[startY][startX] == 0 and not forceRouter:
         return moveBlank(grid, start, end)
 
     piece = start
-    doX = start[1] != end[1]
-    # x movement
-    directionX = sign(end[1] - start[1])
+    doX = (startX != endX)
+    directionX = sign(endX - startX)
+
+    # X MOVEMENT
     if doX:
-        blankGoal = (start[0], start[1] + directionX)
+        blankGoal = (startY, startX + directionX)
 
-        # edge case: blank and start have the same y pos
-        if blank[0] == start[0]:
-            preGoalRow = blank[0] - 1 if blank[0] == s - 1 else blank[0] + 1
-            preGoal = (preGoalRow, blank[1])
-
+        # edge case: blank shares the same row as the piece
+        if blankY == startY:
+            preGoalRow = blankY - 1 if blankY == s - 1 else blankY + 1
+            preGoal = (preGoalRow, blankX)
             moveBlank(grid, blank, preGoal)
             blank = preGoal
+            blankY, blankX = blank
 
+        # move blank in front of the piece
         moveBlank(grid, blank, blankGoal)
         doMove(start, blankGoal)
 
         piece = blankGoal
         blank = start
+        blankY, blankX = blank
 
         sideY = piece[0] - (1 if piece[0] == s - 1 else -1)
 
-        # x loop
-        for x in range(piece[1], end[1], directionX):
-
+        # sweep across X toward endX
+        for x in range(piece[1], endX, directionX):
             # collapse tunnel
             doMove((sideY, x - directionX), (piece[0], x - directionX))
 
-            # reshuffle
+            # reshuffle steps
             doMove((sideY, x), (sideY, x - directionX))
             doMove((sideY, x + directionX), (sideY, x))
             doMove((piece[0], x + directionX), (sideY, x + directionX))
@@ -149,34 +162,40 @@ def movePiece(
             # move piece into next column
             doMove((piece[0], x), (piece[0], x + directionX))
 
-        piece = (start[0], end[1])
-        blank = (start[0], end[1] - directionX)
+        piece = (startY, endX)
+        blank = (startY, endX - directionX)
 
-    # y movement
-    if piece[0] != end[0]:
-        sideX = piece[1] - (1 if piece[1] == s - 1 else -1)
+    # Y MOVEMENT
+    pieceY, pieceX = piece
 
-        directionY = sign(end[0] - piece[0])
-        # move blank in front of piece
-        # if doX:
+    if pieceY != endY:
+        sideX = pieceX - (1 if pieceX == s - 1 else -1)
+        directionY = sign(endY - pieceY)
+
+        # if we did NOT do X routing, prep the blank horizontally first
         if not doX:
-            sx = piece[1] + sign(blank[1] - piece[1]) if blank[1] != piece[1] else sideX
-            blankGoal = (piece[0], sx)
+            if blankX != pieceX:
+                stepX = pieceX + sign(blankX - pieceX)
+            else:
+                stepX = sideX
+
+            blankGoal = (pieceY, stepX)
             moveBlank(grid, blank, blankGoal)
             blank = blankGoal
+            blankY, blankX = blank
 
-        blankGoal = (piece[0] + directionY, piece[1])
+        # move blank directly in front of piece vertically
+        blankGoal = (pieceY + directionY, pieceX)
         moveBlank(grid, blank, blankGoal, yFirst=True)
         blank = blankGoal
 
-        # move piece forward
+        # move piece into blank
         doMove(piece, blank)
         piece, blank = blank, piece
 
-        # y loop
-        for y in range(piece[0], end[0], directionY):
-
-            # collapse tunnel
+        # vertical sweep toward endY
+        for y in range(piece[0], endY, directionY):
+            # collapse
             doMove((y - directionY, sideX), (y - directionY, piece[1]))
 
             # reshuffle
@@ -377,9 +396,7 @@ def solve(start: list[list[int]], _end: list[list[int]], allowDiagonals):
     # find two blanks and move them to the bottom-right edge
     firstBlank = findTileNonGrid(endGrid, 0)
 
-    moveBlank(
-        endGrid, firstBlank, (s - 1, s - 1), False, False, skip=False, _grid=endGrid
-    )
+    moveBlank(endGrid, firstBlank, (s - 1, s - 1), False, skip=False, _grid=endGrid)
     endGrid[s - 1][s - 1] = -1
     secondBlank = findTileNonGrid(endGrid, 0, err=False)
     if secondBlank:
@@ -387,7 +404,6 @@ def solve(start: list[list[int]], _end: list[list[int]], allowDiagonals):
             endGrid,
             secondBlank,
             (s - 2, s - 1),
-            isGrid=False,
             skip=False,
             _grid=endGrid,
         )
@@ -414,10 +430,8 @@ def solve(start: list[list[int]], _end: list[list[int]], allowDiagonals):
 
     # revert presolve moves
     if secondBlank:
-        moveBlank(
-            grid, (s - 2, s - 1), secondBlank, yFirst=True, skip=False, _grid=grid
-        )
-    moveBlank(grid, (s - 1, s - 1), firstBlank, yFirst=True, skip=False, _grid=grid)
+        moveBlank(grid, (s - 2, s - 1), secondBlank, yFirst=True, skip=False)
+    moveBlank(grid, (s - 1, s - 1), firstBlank, yFirst=True, skip=False)
 
     grid = list(map(lambda x: list(map(lambda y: y if y > 0 else 0, x)), grid))
     # intergrity check v2

@@ -7,6 +7,7 @@
         cat $inFile
         cat $outFile
         python main.py < $inFile
+        # python rpk.py < $inFile
 end | /home/konradowy/Projects/rpk-paczka/chk
 
 if test $status -ne 0
