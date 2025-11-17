@@ -350,7 +350,6 @@ def solveLastRows():
         movePiece(findTile(endGrid[last][x]), (last, x), findBlank(), forceRouter=True)
 
 
-
 def solve(start: list[list[int]], _end: list[list[int]], allowDiagonals):
     global grid
     global endGrid
@@ -369,13 +368,7 @@ def solve(start: list[list[int]], _end: list[list[int]], allowDiagonals):
     endGrid[s - 1][s - 1] = -1
     secondBlank = findTileNonGrid(endGrid, 0, err=False)
     if secondBlank:
-        moveBlank(
-            endGrid,
-            secondBlank,
-            (s - 2, s - 1),
-            skip=False,
-            _grid=endGrid,
-        )
+        moveBlank(endGrid, secondBlank, (s - 2, s - 1), skip=False, _grid=endGrid)
     firstBlankPos = findTileNonGrid(endGrid, -1)
     endGrid[firstBlankPos[0]][firstBlankPos[1]] = 0
 
@@ -411,22 +404,24 @@ def solve(start: list[list[int]], _end: list[list[int]], allowDiagonals):
 
 # solve fainal 2x2 grid
 def smallSolver(allowDiagonals: bool, secondBlank: bool):
+    # case: at least two empty cells
+    # all positions are easily reachable
     if secondBlank:
-        # case: at least two empty cells
-        # all positions eaisly reachable
-        for _ in range(2):
+        for _ in range(2):  # repeat twice to put all tiles
             for y in range(s - 2, s):
                 for x in range(s - 2, s):
-                    if grid[y][x] == 0 or grid[y][x] == endGrid[y][x]:
+                    current = grid[y][x]
+                    if current == 0 or current == endGrid[y][x]:
                         continue
 
-                    target = findTileNonGrid(endGrid, grid[y][x])
+                    target = findTileNonGrid(endGrid, current)
+                    dy, dx = y - target[0], x - target[1]
+                    relDy, relDx = abs(dy), abs(dx)
 
-                    diff = (y - target[0], x - target[1])
-                    relDiff = abs(diff[0]), abs(diff[1])
-                    assert relDiff[0] < 2 and relDiff[1] < 2, "Unsolvable configuration"
+                    assert relDy < 2 and relDx < 2, "Unsolvable configuration"
 
-                    if relDiff == (1, 1):
+                    # diagonal adjustment if needed
+                    if (relDy, relDx) == (1, 1):
                         a = (y, target[1])
                         b = (target[0], x)
 
@@ -437,14 +432,13 @@ def smallSolver(allowDiagonals: bool, secondBlank: bool):
                             doMove((y, x), b, allowDiagonals)
                             y, x = b
                         else:
-                            # should be impossible to reach
-                            raise RuntimeError
+                            raise RuntimeError("Tile blocked; impossible state")
 
-                        diff = (y - target[0], x - target[1])
-                        relDiff = abs(diff[0]), abs(diff[1])
+                        dy, dx = y - target[0], x - target[1]
+                        relDy, relDx = abs(dy), abs(dx)
 
+                    # move target out of the way if occupied
                     if grid[target[0]][target[1]] != 0:
-                        # move target to opposite corner
                         if y == target[0]:
                             u = s - 2 if y == s - 1 else s - 1
                             pos = (u, target[1])
@@ -452,30 +446,32 @@ def smallSolver(allowDiagonals: bool, secondBlank: bool):
                             u = s - 2 if x == s - 1 else s - 1
                             pos = (target[0], u)
                         doMove(target, pos)
+
+                    # move tile into its final position
                     doMove((y, x), target, _grid=grid)
 
+    # case: one empty cell, diagonals allowed
     elif allowDiagonals:
-        # case: 1 empty cell, diagonals avaiable
-        # has to be possible
         for y in range(s - 2, s):
             for x in range(s - 2, s):
-                if grid[y][x] == 0 or grid[y][x] == endGrid[y][x]:
+                current = grid[y][x]
+                if current == 0 or current == endGrid[y][x]:
                     continue
 
-                target = findTileNonGrid(endGrid, grid[y][x])
+                target = findTileNonGrid(endGrid, current)
 
                 if grid[target[0]][target[1]] == 0:
                     doMove((y, x), target, True)
                     continue
+
                 blank = findBlank()
                 doMove(target, blank, True)
                 doMove((y, x), target, True)
 
+    # case: rotate without diagonals (possibly unsolvable)
     else:
-        # rotate
-        # possibly unsolvable
         blank = findBlank()
-        rel = (s - 1 - blank[0], s - 1 - blank[0])
+        rel = (s - 1 - blank[0], s - 1 - blank[1])
 
         sequence = [(0, 0), (1, 0), (1, 1), (0, 1)]
         i = sequence.index(rel)
@@ -485,12 +481,12 @@ def smallSolver(allowDiagonals: bool, secondBlank: bool):
             gridPos = (pos[0] + s - 2, pos[1] + s - 2)
 
             if gridPos == blank:
-                continue  # TODO: find out why, this should be unreachable
+                continue  # should be unreachable
 
             doMove(gridPos, blank)
-
             blank = gridPos
 
+            # check if all four tiles are in their final positions
             if (
                 grid[s - 1][s - 1] == endGrid[s - 1][s - 1]
                 and grid[s - 2][s - 1] == endGrid[s - 2][s - 1]
