@@ -1,20 +1,23 @@
 #!/bin/fish
 
- for inFile in /home/konradowy/Projects/rpk-paczka/tests/in/*
+#!/bin/fish
+
+for inFile in /home/konradowy/Projects/rpk-paczka/tests/in/*
     set outFile (string replace "/tests/in/" "/tests/out/" -- (string replace ".in" ".out" $inFile))
-    echo $inFile
+    echo "Processing: $inFile"
+
+    # Run a.out with time & memory measurement, preserving the pipeline to chk
     begin
         cat $inFile
         cat $outFile
-        # python main.py < $inFile
-        # python rpk.py < $inFile
-        ./a.out < $inFile
-end | /home/konradowy/Projects/rpk-paczka/chk
+        /usr/bin/time -f "%M" ./a.out < $inFile
+    end | /home/konradowy/Projects/rpk-paczka/chk
 
-if test $status -ne 0
-        echo "Error processing $f"
+    # Exit if chk reports failure
+    if test $status -ne 0
+        echo "Error processing $inFile"
         break
-end
+    end
 end
 
 exit

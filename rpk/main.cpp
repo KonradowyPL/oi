@@ -729,7 +729,6 @@ vector<pair<pair<int,int>, pair<int,int>>> solve(
     return moveBuffer;
 }
 
-
 auto readInput(int size)
 {
     int half = static_cast<int>(std::ceil(size / 2.0));
@@ -739,6 +738,8 @@ auto readInput(int size)
 
     vector<tuple<int,int,int>> preMoveBfr;
     vector<tuple<int,int,int>> subMoveBfr;
+    vector<tuple<int,int,int>> tempBfr;      // temporary buffer for preMoveBfr
+    vector<tuple<int,int,int>> tempSubBfr;   // temporary buffer for subMoveBfr
 
     // Read start grid
     for (int y = 0; y < size; y++) {
@@ -755,14 +756,37 @@ auto readInput(int size)
             if (val != 0) {
                 minGrid[y / 2][x / 2] = val;
 
-                if (y % 2 != 0)
-                    preMoveBfr.emplace_back(val, (y / 2) * 2 + 1, x + 1);
-
-                if (x % 2 != 0)
-                    preMoveBfr.emplace_back(val, (y / 2) * 2 + 1, (x / 2) * 2 + 1);
+                // Add to temp buffer for preMoveBfr
+                if (y % 2 != 0 && x % 2 != 0)
+                    tempBfr.emplace_back(val, (y / 2) * 2 + 1, (x / 2) * 2 + 1);
+                else if (y % 2 != 0)
+                    tempBfr.emplace_back(val, (y / 2) * 2 + 1, x + 1);
+                else if (x % 2 != 0)
+                    tempBfr.emplace_back(val, (y / 2) * 2 + 1, (x / 2) * 2 + 1);
             }
             x++;
         }
+
+        // When y is odd, append sorted temp buffer to preMoveBfr and clear it
+        if (y % 2 == 1 && !tempBfr.empty()) {
+            std::sort(tempBfr.begin(), tempBfr.end(),
+                      [](const tuple<int,int,int>& a, const tuple<int,int,int>& b) {
+                          return std::get<2>(a) < std::get<2>(b);  // sort by x value
+                      });
+
+            preMoveBfr.insert(preMoveBfr.end(), tempBfr.begin(), tempBfr.end());
+            tempBfr.clear();  // clear for next batch
+        }
+    }
+
+    // Flush any remaining items if size is odd
+    if (!tempBfr.empty()) {
+        std::sort(tempBfr.begin(), tempBfr.end(),
+                  [](const tuple<int,int,int>& a, const tuple<int,int,int>& b) {
+                      return std::get<2>(a) < std::get<2>(b);
+                  });
+        preMoveBfr.insert(preMoveBfr.end(), tempBfr.begin(), tempBfr.end());
+        tempBfr.clear();
     }
 
     // Read end grid
@@ -780,14 +804,37 @@ auto readInput(int size)
             if (val != 0) {
                 minEndGrid[y / 2][x / 2] = val;
 
-                if (y % 2 != 0)
-                    subMoveBfr.emplace_back(val, y + 1, x + 1);
-
-                if (x % 2 != 0)
-                    subMoveBfr.emplace_back(val, (y / 2) * 2 + 1, x + 1);
+                // Add to temporary buffer for subMoveBfr
+                if (y % 2 != 0 && x % 2 != 0)
+                    tempSubBfr.emplace_back(val, y + 1, x + 1);
+                else if (y % 2 != 0)
+                    tempSubBfr.emplace_back(val, y + 1, x + 1);
+                else if (x % 2 != 0)
+                    tempSubBfr.emplace_back(val, (y / 2) * 2 + 1, x + 1);
             }
             x++;
         }
+
+        // When y is odd, append sorted temp buffer to subMoveBfr and clear it
+        if (y % 2 == 1 && !tempSubBfr.empty()) {
+            std::sort(tempSubBfr.begin(), tempSubBfr.end(),
+                      [](const tuple<int,int,int>& a, const tuple<int,int,int>& b) {
+                          return std::get<2>(a) < std::get<2>(b);  // sort by x value
+                      });
+
+            subMoveBfr.insert(subMoveBfr.end(), tempSubBfr.begin(), tempSubBfr.end());
+            tempSubBfr.clear();  // clear for next batch
+        }
+    }
+
+    // Flush any remaining items for subMoveBfr if size is odd
+    if (!tempSubBfr.empty()) {
+        std::sort(tempSubBfr.begin(), tempSubBfr.end(),
+                  [](const tuple<int,int,int>& a, const tuple<int,int,int>& b) {
+                      return std::get<2>(a) < std::get<2>(b);
+                  });
+        subMoveBfr.insert(subMoveBfr.end(), tempSubBfr.begin(), tempSubBfr.end());
+        tempSubBfr.clear();
     }
 
     return std::make_tuple(minGrid, minEndGrid, preMoveBfr, subMoveBfr);
