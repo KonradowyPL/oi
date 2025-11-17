@@ -551,7 +551,7 @@ def readInput(size: int):
 
 def checkTrivialCases(
     flattenedStart, flattenedEnd, minGrid, minEndGrid, allowDiagonals
-):
+) -> bool | None:
     numBlanks = flattenedStart.count(0)
 
     if numBlanks == 0:
@@ -572,7 +572,7 @@ def checkTrivialCases(
             ) % 2:
                 return False
 
-    # solver needed (should be true)
+    # solver needed
     return None
 
 
