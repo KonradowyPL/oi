@@ -355,6 +355,7 @@ def solve(start: list[list[int]], _end: list[list[int]], allowDiagonals):
     global endGrid
     global s
 
+    # init
     endGrid = _end
     origEnd = copy.deepcopy(endGrid)
     grid = copy.deepcopy(start)
