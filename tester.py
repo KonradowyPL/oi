@@ -24,11 +24,14 @@ files = os.listdir(dir)
 # files = natsorted(files)
 files = sorted(files, key=excelKey)
 
+longestTest = ""
+longestTime = 0
+
 for file in files:
     if not file.endswith('.in'):
         continue
-    if not file.startswith('rpk2'):
-        continue
+    # if not file.startswith('rpk3'):
+    #     continue
     
     fileName = file[:-3]
 
@@ -39,8 +42,8 @@ for file in files:
 
     start = time.time()
     result = subprocess.run(
-        # ["./a.out"],
-        ["python", "main.py"],
+        ["./a.out"],
+        # ["python", "main.py"],
         input=fileData,
         capture_output=True,
         text=True,
@@ -48,6 +51,10 @@ for file in files:
     end = time.time()
     timeDiff = round(end - start, 2)
     print(f"\rTest {fileName} completed in {timeDiff}s")
+    
+    if timeDiff > longestTime:
+        longestTime = timeDiff
+        longestTest = fileName
 
     if result.returncode:
         print("Error:")
@@ -73,6 +80,7 @@ for file in files:
         print(f"\n\nTest {fileName} failed after {timeDiff}s")
         break
 
+print(f"Longest test: {longestTest} ({longestTime}s)")
 
 
 

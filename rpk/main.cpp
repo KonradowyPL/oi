@@ -1,9 +1,14 @@
-#include <vector>
-#include <unordered_map>
-#include <stdexcept>
+#include <algorithm>
 #include <cassert>
+#include <cmath>
+#include <iostream>
 #include <optional>
-
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <tuple>
+#include <unordered_map>
+#include <vector>
 
 using namespace std;
 
@@ -17,11 +22,12 @@ vector<vector<int>> grid;
 vector<vector<int>> endGrid;
 
 // findTileNonGrid
-pair<int,int> findTileNonGrid(const vector<vector<int>>& nonGrid, int tile, bool err = true) {
-    int n = nonGrid.size();
+pair<int,int> inline findTileNonGrid(const vector<vector<int>>& nonGrid, int tile, bool err = true) {
+    int n = static_cast<int>(nonGrid.size());
     for (int y = 0; y < n; ++y) {
-        for (int x = 0; x < n; ++x) {
-            if (nonGrid[y][x] == tile) {
+        const auto& row = nonGrid[y];
+        for (int x = 0; x < static_cast<int>(row.size()); ++x) {
+            if (row[x] == tile) {
                 return {y, x};
             }
         }
@@ -34,28 +40,30 @@ pair<int,int> findTileNonGrid(const vector<vector<int>>& nonGrid, int tile, bool
 
 
 // findBlank
-pair<int,int> findBlank(bool err = true) {
+pair<int,int> inline findBlank(bool err = true) {
     return findTileNonGrid(grid, 0, err);
 }
 
 
 // findTile
-pair<int,int> findTile(int tile) {
+pair<int,int> inline findTile(int tile) {
     if (tile == 0) {
         return findBlank();
     }
+    // intentionally using operator[] like original code
     return tileMap[tile];
 }
 
 
 // sign
-int sign(int n) {
+int inline sign(int n) {
     return (n > 0) ? 1 : -1;
 }
 
 // flatten(grid)
 std::vector<int> flatten(const std::vector<std::vector<int>>& grid) {
     std::vector<int> out;
+    if (grid.empty()) return out;
     out.reserve(grid.size() * grid[0].size());
     for (const auto& row : grid)
         for (int x : row)
@@ -63,23 +71,47 @@ std::vector<int> flatten(const std::vector<std::vector<int>>& grid) {
     return out;
 }
 
+// Fenwick / BIT for O(n log n) inversion counting (ignores zeros)
+struct Fenwick {
+    int n;
+    std::vector<int> bit;
+    Fenwick(int n_) : n(n_), bit(n_ + 1, 0) {}
+    void add(int i, int delta) {
+        for (; i <= n; i += i & -i) bit[i] += delta;
+    }
+    int sum(int i) const {
+        int r = 0;
+        for (; i > 0; i -= i & -i) r += bit[i];
+        return r;
+    }
+};
+
 int inversionCount(const std::vector<int>& arr) {
     // count inversions ignoring 0 (blank)
-    int inv = 0;
-
     std::vector<int> nums;
     nums.reserve(arr.size());
     for (int x : arr)
         if (x != 0)
             nums.push_back(x);
 
-    for (size_t i = 0; i < nums.size(); i++) {
-        for (size_t j = i + 1; j < nums.size(); j++) {
-            if (nums[i] > nums[j]) {
-                inv++;
-            }
-        }
+    if (nums.empty()) return 0;
+
+    // coordinate compression
+    std::vector<int> vals = nums;
+    std::sort(vals.begin(), vals.end());
+    vals.erase(std::unique(vals.begin(), vals.end()), vals.end());
+
+    Fenwick bit(static_cast<int>(vals.size()));
+    int inv = 0;
+    // count how many values > current we've already seen
+    for (int i = static_cast<int>(nums.size()) - 1; i >= 0; --i) {
+        int v = nums[i];
+        int idx = static_cast<int>(lower_bound(vals.begin(), vals.end(), v) - vals.begin()) + 1;
+        inv += bit.sum(idx - 1);
+        bit.add(idx, 1);
     }
+    // We constructed inv as count of smaller elements to the right; the usual inversion
+    // count is number of elements to right smaller than current. The above returns that.
     return inv;
 }
 
@@ -656,6 +688,8 @@ vector<pair<pair<int,int>, pair<int,int>>> solve(
     endGrid[firstBlankPos.first][firstBlankPos.second] = 0;
 
     // map tile -> pos
+    tileMap.clear();
+    tileMap.reserve(s * s * 2);
     for (int y = 0; y < s; y++) {
         for (int x = 0; x < s; x++) {
             tileMap[grid[y][x]] = {y, x};
@@ -695,18 +729,6 @@ vector<pair<pair<int,int>, pair<int,int>>> solve(
     return moveBuffer;
 }
 
-
-
-#include <vector>
-#include <tuple>
-#include <cmath>
-#include <string>
-#include <sstream>
-#include <iostream>
-
-using std::vector;
-using std::tuple;
-using std::string;
 
 auto readInput(int size)
 {
@@ -822,14 +844,6 @@ std::optional<bool> checkTrivialCases(
     return std::nullopt;
 }
 
-
-#include <vector>
-#include <tuple>
-
-using std::vector;
-using std::pair;
-using std::tuple;
-
 vector<tuple<int,int,int>> generateMoveBuffers(
     vector<pair<pair<int,int>, pair<int,int>>> sol,
     vector<vector<int>>& checkerGrid
@@ -912,23 +926,14 @@ vector<tuple<int,int,int>> generateMoveBuffers(
     return moveBfr;
 }
 
-
-#include <iostream>
-#include <vector>
-#include <tuple>
-#include <algorithm> // for std::reverse
-
-using std::vector;
-using std::tuple;
-using std::pair;
-using std::cin;
-using std::cout;
-using std::endl;
-
 int main() {
     int size, kings;
     cin >> size >> kings;
     bool allowDiagonals = size % 2 == 0;
+
+    // consume the remainder of the line after reading integers to prepare for getline
+    string _rest_of_line;
+    std::getline(cin, _rest_of_line);
 
     auto [minGrid, minEndGrid, preMoveBfr, subMoveBfr] = readInput(size);
 
