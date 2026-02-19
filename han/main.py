@@ -44,16 +44,23 @@ def prepare(stacks: list, itemMap: list):
     # check if it is possible to merge any two stacks
     shortest = sorted(stacks, key=len)
 
-    for stack in shortest:
-        for secondStackIdx, secondStack in enumerate(stacks):
-            if secondStack[-1] < stack[0]:
-                # TODO: is it faster to identify by using first item itemMap??
-                stackIndex = stacks.index(stack)
-                for _ in range(len(stack)):
-                    move(stackIndex, secondStackIdx, stacks, itemMap)
+    # find stack with the lowset value in the last index
+    minVal = 10e10
+    minIndex = 0
+    for i, stack in enumerate(stacks):
+        if stack[-1] < minVal:
+            minVal = stack[-1]
+            minIndex = i
 
-                move(one, stackIndex, stacks, itemMap)
-                return
+    for stack in shortest:
+        if minVal < stack[0]:
+            # TODO: is it faster to identify by using first item itemMap??
+            stackIndex = stacks.index(stack)
+            for _ in range(len(stack)):
+                move(stackIndex, minIndex, stacks, itemMap)
+
+            move(one, stackIndex, stacks, itemMap)
+            return
 
     print(-1)
     exit(0)
@@ -83,7 +90,6 @@ def main():
 
     one = itemMap[1]
     num = 1
-
 
     # first loop: looping until found incorrect piece
     while itemMap[num] == one and num < maxNum:

@@ -1,0 +1,3 @@
+[submodule "pre-oi"]
+	path = pre-oi
+	url = https://github.com/KonradowyPL/pre-oi/

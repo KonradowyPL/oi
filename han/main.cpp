@@ -1,4 +1,5 @@
 #include <bits/stdc++.h>
+#include <limits>
 using namespace std;
 
 using ll = long long;
@@ -33,7 +34,7 @@ inline void prepare(vector<vector<ll>> &stacks, vector<ll> &itemMap) {
             break;
         }
     }
-    
+
     if (sorted) return;
 
     // Move to empty stack if available
@@ -51,22 +52,27 @@ inline void prepare(vector<vector<ll>> &stacks, vector<ll> &itemMap) {
         return stacks[a].size() < stacks[b].size();
     });
 
+    ll minVal = numeric_limits<ll>::max();
+    int minIndex = 0;
+
+    for (int i = 0; i < stacks.size(); ++i) {
+        if (!stacks[i].empty() && stacks[i].back() < minVal) {
+            minVal = stacks[i].back();
+            minIndex = i;
+        }
+    }
+
     for (ll idx : order) {
         auto &stack = stacks[idx];
         if (stack.empty()) continue;
 
-        for (ll j = 0; j < (ll)stacks.size(); ++j) {
-            auto &other = stacks[j];
-            if (other.empty()) continue;
+        if (minVal < stack.front()) {
+            ll len = (ll)stack.size();
+            for (ll k = 0; k < len; ++k)
+                moveItem(idx, minIndex, stacks, itemMap);
 
-            if (other.back() < stack.front()) {
-                ll len = (ll)stack.size();
-                for (ll k = 0; k < len; ++k)
-                    moveItem(idx, j, stacks, itemMap);
-
-                moveItem(one, idx, stacks, itemMap);
-                return;
-            }
+            moveItem(one, idx, stacks, itemMap);
+            return;
         }
     }
 

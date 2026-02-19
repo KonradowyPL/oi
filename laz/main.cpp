@@ -41,8 +41,6 @@ string calculate(long n, long m) {
     if (n == 1) return "P";
     if (m == 1) return "D";
     if (n == m) return string(n - 1, 'D') + "P";
-    if (n > m && n % m == 0) return string(m - 1, 'P') + "D";
-    if (n < m && m % n == 0) return string(n - 1, 'D') + "P";
 
     for (long d = 1; d < min(n, m); ++d) {
         if (validSolution(n, m, d)) return string(d, 'D') + "P";

@@ -1,6 +1,6 @@
 #!/bin/fish
 
- for inFile in testy_han/in2/*.in
+ for inFile in ./testy_han/hanargo/*.in
     begin
         cat $inFile
         # python main.py < $inFile

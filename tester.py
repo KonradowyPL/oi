@@ -8,9 +8,11 @@ from natsort import natsorted
 dir = './in/'
 # dir = './testy_dos/'
 # dir = './testy_han/'
+# dir = './testy_han/hanargo/'
 # dir = './testy/'
 # dir = './testy1/in/'
-dir = "/home/konradowy/Projects/rpk-paczka/tests/in/"
+# dir = './testy_dos/max/'
+# dir = "/home/konradowy/Projects/rpk-paczka/tests/in/"
 
 
 def excelKey(label: str) -> int:
@@ -21,8 +23,8 @@ def excelKey(label: str) -> int:
     return value
 
 files = os.listdir(dir)
-# files = natsorted(files)
-files = sorted(files, key=excelKey)
+files = natsorted(files)
+# files = sorted(files, key=excelKey)
 
 longestTest = ""
 longestTime = 0
@@ -63,8 +65,8 @@ for file in files:
         print(f"\n\nTest {fileName} failed after {timeDiff}s")
         break
 
-    data = result.stdout.strip().split('\n')[0]
-    expected = open((dir + file).replace('.in', '.out').replace('/in', '/out')).read().strip().split('\n')[0]
+    data = result.stdout.strip()
+    expected = open((dir + file).replace('.in', '.out').replace('/in', '/out')).read().strip()
 
     if expected != data:
         print("Failed:")
